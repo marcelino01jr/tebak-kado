@@ -1,0 +1,12 @@
+node_modules/
+.vscode/
+build/
+dist/
+coverage/
+.data/
+.npm-cache/
+gifts.sqlite*
+.DS_Store
+*.log
+.env*
+!.env.example

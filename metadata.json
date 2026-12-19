@@ -1,0 +1,6 @@
+{
+  "name": "Tebak Kado LDR — Edisi Natal",
+  "description": "Game tukar kado pasangan LDR bertema Natal: buat petunjuk dan link barang dalam kode paket, tebak hadiahnya bersama musik Natal hangat.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
