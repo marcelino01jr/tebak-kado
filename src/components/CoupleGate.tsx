@@ -4,11 +4,36 @@ import { validRound } from '../utils/choices';
 import { AnswerChoices } from './Choices';
 import { splitQuestion } from '../utils/choices';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, Gift, Heart, Moon, Sun, LockKeyhole, Mail, Snowflake, Star } from 'lucide-react';
+import { ArrowRight, Check, Eye, EyeOff, Gift, Heart, Moon, Sun, LockKeyhole, Mail, Snowflake, Star } from 'lucide-react';
 import App from '../App';
 import { christmasAudio } from '../audio/christmasMusic';
 import { post } from '../utils/giftApi';
 import './CoupleGate.css';
+
+function SecretAnswer({ confirm = false, setup, busy }: {
+  confirm?: boolean; setup: boolean; busy: boolean;
+}) {
+  const [visible, setVisible] = useState(false);
+  const name = confirm ? 'confirm' : 'answer';
+  const label = confirm ? 'Ulangi jawaban rahasia' : 'Jawaban rahasia';
+  const action = (visible ? 'Sembunyikan' : 'Tampilkan') + (confirm ? ' konfirmasi jawaban' : ' jawaban rahasia');
+  useEffect(() => {
+    if (busy) setVisible(false);
+  }, [busy]);
+  return <div>
+    <label htmlFor={name}>{label}</label>
+    <div className="secret-answer">
+      <input id={name} name={name} type={visible ? 'text' : 'password'} required
+        minLength={setup ? 8 : 1} maxLength={120} autoComplete="off" autoCapitalize="none"
+        spellCheck={false} autoCorrect="off"
+        placeholder={confirm ? 'Ketik sekali lagi' : setup ? 'Minimal 8 karakter' : 'Ketik jawabanmu'} />
+      <button type="button" aria-controls={name} aria-label={action} title={action} disabled={busy}
+        onMouseDown={event => event.preventDefault()} onClick={() => setVisible(value => !value)}>
+        {visible ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
+      </button>
+    </div>
+  </div>;
+}
 
 interface Challenge {
   challenge: true;
@@ -220,13 +245,8 @@ export function CoupleGate() {
                     placeholder="Tulis pertanyaanmu sendiri" />
                 </label>
               </> : <p className="question-card">{challenge.prompt}</p>}
-              <label>Jawaban rahasia
-                <input name="answer" type="password" required minLength={challenge.setup ? 8 : 1} maxLength={120}
-                  autoComplete="off" placeholder={challenge.setup ? 'Minimal 8 karakter' : 'Ketik jawabanmu'} />
-              </label>
-              {challenge.setup && <label>Ulangi jawaban rahasia
-                <input type="password" name="confirm" autoComplete="off" maxLength={120} required />
-              </label>}
+              <SecretAnswer setup={challenge.setup} busy={busy} />
+              {challenge.setup && <SecretAnswer confirm setup busy={busy} />}
               <button className="couple-primary" disabled={busy}><LockKeyhole size={16} />
                 {challenge.setup ? 'Simpan dan masuk' : 'Masuk ke kuis'}</button>
               <button type="button" disabled={busy} onClick={() => {

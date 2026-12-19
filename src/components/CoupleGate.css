@@ -229,6 +229,17 @@
 .couple-body input[type=password] { letter-spacing:.1em; }
 .couple-body input::placeholder { letter-spacing:normal; color:var(--muted); opacity:.85; }
 .secure-step form { gap:15px; }
+.secret-answer { position:relative; margin-top:5px; }
+.couple-body .secret-answer input:not([type=radio]) { margin:0; padding-right:54px; }
+.secret-answer input::-ms-reveal { display:none; }
+.couple-body .secret-answer button {
+  position:absolute;
+  inset:2px 3px 2px auto;
+  width:44px;
+  border-radius:9px;
+  color:var(--pine);
+}
+.secret-answer button:is(:hover,:focus-visible) { background:var(--pine-soft); }
 .quiz-shell { width:min(100%,600px); }
 .quiz-shell header { padding:26px clamp(20px,5vw,36px); }
 .quiz-shell .couple-row { border-bottom:1px solid var(--line); padding-bottom:8px; }
