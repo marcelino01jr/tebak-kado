@@ -10,8 +10,8 @@ import { christmasAudio } from '../audio/christmasMusic';
 import { post } from '../utils/giftApi';
 import './CoupleGate.css';
 
-function SecretAnswer({ confirm = false, setup, busy }: {
-  confirm?: boolean; setup: boolean; busy: boolean;
+function SecretAnswer({ confirm = false, busy }: {
+  confirm?: boolean; busy: boolean;
 }) {
   const [visible, setVisible] = useState(false);
   const name = confirm ? 'confirm' : 'answer';
@@ -24,9 +24,9 @@ function SecretAnswer({ confirm = false, setup, busy }: {
     <label htmlFor={name}>{label}</label>
     <div className="secret-answer">
       <input id={name} name={name} type={visible ? 'text' : 'password'} required
-        minLength={setup ? 8 : 1} maxLength={120} autoComplete="off" autoCapitalize="none"
+        maxLength={120} autoComplete="off" autoCapitalize="none"
         spellCheck={false} autoCorrect="off"
-        placeholder={confirm ? 'Ketik sekali lagi' : setup ? 'Minimal 8 karakter' : 'Ketik jawabanmu'} />
+        placeholder={confirm ? 'Ketik sekali lagi' : 'Ketik jawabanmu'} />
       <button type="button" aria-controls={name} aria-label={action} title={action} disabled={busy}
         onMouseDown={event => event.preventDefault()} onClick={() => setVisible(value => !value)}>
         {visible ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
@@ -228,6 +228,10 @@ export function CoupleGate() {
               event.preventDefault();
               const fields = new FormData(event.currentTarget);
               const answer = String(fields.get('answer') ?? '');
+              if (!answer.trim()) {
+                setMessage('Isi jawaban rahasiamu terlebih dahulu.');
+                return;
+              }
               if (challenge.setup && answer !== fields.get('confirm')) {
                 setMessage('Kedua jawaban belum sama.');
                 return;
@@ -245,8 +249,8 @@ export function CoupleGate() {
                     placeholder="Tulis pertanyaanmu sendiri" />
                 </label>
               </> : <p className="question-card">{challenge.prompt}</p>}
-              <SecretAnswer setup={challenge.setup} busy={busy} />
-              {challenge.setup && <SecretAnswer confirm setup busy={busy} />}
+              <SecretAnswer busy={busy} />
+              {challenge.setup && <SecretAnswer confirm busy={busy} />}
               <button className="couple-primary" disabled={busy}><LockKeyhole size={16} />
                 {challenge.setup ? 'Simpan dan masuk' : 'Masuk ke kuis'}</button>
               <button type="button" disabled={busy} onClick={() => {

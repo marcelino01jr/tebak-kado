@@ -116,8 +116,13 @@ export function createGiftApi(env: GiftEnvironment = process.env) {
         const normalized = answer.trim().normalize('NFKC').toLowerCase().replace(/\s+/g, ' ');
         const params: Record<string, string> = { mode };
         if (setup) {
-          if (!isText(prompt, 160, true) || prompt.trim().length < 6 || normalized.length < 8 ||
-              normalized === code || normalized === player.toLowerCase() || prompt.toLowerCase().includes(normalized)) {
+          if (!isText(prompt, 160, true) || prompt.trim().length < 6) throw new AccessError('weak');
+          const question = prompt.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ');
+          // A short answer may also occur inside an unrelated word in the question.
+          const disclosed = /^[\p{L}\p{N}]+$/u.test(normalized)
+            ? question.split(/[^\p{L}\p{N}]+/u).includes(normalized)
+            : question.includes(normalized);
+          if (normalized === code || normalized === player.toLowerCase() || disclosed) {
             throw new AccessError('weak');
           }
           params.prompt = prompt.trim();
@@ -259,7 +264,7 @@ export function createGiftApi(env: GiftEnvironment = process.env) {
       const messages: Record<string, string> = {
         login: 'Periksa nama dan tanggal lahirmu, atau masuk lagi jika sesi berakhir.',
         private: 'Jawaban belum cocok. Coba lagi atau kembali ke halaman masuk.',
-        weak: 'Gunakan pertanyaan minimal 6 karakter dan jawaban rahasia minimal 8 karakter. Hindari nama, tanggal lahir, atau jawaban yang tertulis di pertanyaan.',
+        weak: 'Gunakan pertanyaan minimal 6 karakter. Hindari nama, tanggal lahir, atau jawaban yang tertulis di pertanyaan.',
         locked: 'Selesaikan kuis pasanganmu dulu.',
         changed: 'Kuis sudah berubah. Muat ulang untuk melihat pertanyaan baru.',
         invalid: 'Lengkapi tiga pertanyaan beserta jawabannya.',
