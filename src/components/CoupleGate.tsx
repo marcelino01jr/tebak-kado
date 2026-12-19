@@ -201,7 +201,7 @@ export function CoupleGate() {
   }, [showGift, page, challenge]);
 
   if (restoring) return <main className="couple-page">
-    <p className="restoring" role="status"><Snowflake size={20} /> Membuka Natal berdua…</p>
+    <p className="restoring" role="status"><Snowflake size={20} /> Memuat…</p>
   </main>;
 
   if (state && showGift) {
@@ -216,8 +216,7 @@ export function CoupleGate() {
       <section className={state ? "couple-card quiz-shell" : "couple-card login-card" + (challenge ? " secure-step" : "")}>
         <header>
           <p><Heart size={15} fill="currentColor" /> Marcel &amp; Mentari</p>
-          <h1>{state ? 'Kuis kita' : <>Natal <em>berdua</em></>}</h1>
-          {!state && <span>Sepuluh tahap menuju kejutan Natal kita.</span>}
+          <h1>{state ? 'Kuis kita' : <>Kado <em>Natal</em></>}</h1>
           {!state && <div className="login-progress" aria-label={challenge ? 'Langkah 2 dari 2' : 'Langkah 1 dari 2'}>
             <i /><i className={challenge ? 'active' : ''} />
           </div>}
@@ -266,7 +265,7 @@ export function CoupleGate() {
               credentials.current = { player: String(fields.get('player')), code: String(fields.get('code')).trim() };
               void request('login', credentials.current);
             }}>
-              <div className="login-heading"><Snowflake size={24} /><h2>Siapa yang main?</h2></div>
+              <div className="login-heading"><Snowflake size={24} /><h2>Pilih namamu</h2></div>
               <div className="player-choice">
                 {['Marcel', 'Mentari'].map(name => (
                   <label key={name}>

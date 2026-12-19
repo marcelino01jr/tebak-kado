@@ -138,9 +138,8 @@
 }
 .couple-card { box-shadow: 0 26px 90px #07141066; }
 .login-card header { padding-block: 58px; }
-.login-card header h1 { margin: 16px 0; letter-spacing: -.035em; }
+.login-card header h1 { margin: 12px 0 0; letter-spacing: -.035em; }
 .login-card header h1 em { color: #ffd6c6; }
-.login-card header > span { display: block; max-width: 23ch; font-size: .95rem; }
 .login-heading { display: flex; gap: 10px; align-items: center; color: var(--pine); }
 .couple-body button:hover:enabled { filter: brightness(1.08); }
 .couple-body button:active:enabled { transform: translateY(1px); }
@@ -171,7 +170,6 @@
     background-position: 46% center;
   }
   .login-card header h1 { font-size: clamp(3rem, 5vw, 4rem); }
-  .login-card header > span { max-width: none; }
   .login-card .couple-body { align-content: center; padding: clamp(30px, 4vw, 54px); }
   .login-card form { gap: 24px; }
   .login-card .player-choice label { flex-direction: column; padding-block: 19px; }
@@ -254,10 +252,8 @@
 }
 @media(max-width:799px) {
   .login-card header { padding:30px 24px; }
-  .login-card header > span { max-width:none; font-size:.9rem; }
-  .login-card header h1 { margin-block:8px; }
+  .login-card header h1 { margin-top:8px; }
   .secure-step header { padding-block:18px; }
-  .secure-step header > span { display:none; }
   .login-progress { margin-top:10px; }
   .login-card .player-choice label { flex-direction:column; }
 }
