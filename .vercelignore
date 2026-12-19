@@ -1,0 +1,8 @@
+.env*
+.data/
+.npm-cache/
+.vscode/
+dist/
+node_modules/
+gifts.sqlite*
+*.log

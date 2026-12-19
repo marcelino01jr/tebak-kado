@@ -47,6 +47,23 @@ Pilih nama, lalu masukkan tanggal lahir tanpa pemisah. Contoh 7 Januari 2001 dit
 
 Jika kedua nilai Supabase kosong, server membuat database lokal di `.data/gifts.sqlite`. Jika file SQLite sudah ada saat Supabase diaktifkan, paket dari file tersebut tetap dapat dibuka di server yang memiliki file itu.
 
+## Deploy ke Vercel
+
+1. Masuk ke [Vercel New Project](https://vercel.com/new) dengan GitHub. Pilih **Import** di samping `marcelino01jr/tebak-kado`. Gunakan branch `main` dan root proyek `./`.
+2. Gunakan preset **Vite**, Node.js **24.x**, build `npm run build`, output `dist`. Repo sudah mengatur Vite dan mengarahkan `/api/*` ke Express di `api/router.ts`. Vercel tidak perlu menjalankan `npm start`.
+3. Di **Environment Variables**, masukkan lima nilai dari `.env` lokal untuk **Production**. Gunakan proyek Supabase yang sama. Pertahankan nol di depan tanggal lahir. Jangan gunakan awalan `VITE_` pada rahasia.
+
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   - `GIFT_ADVENTURE_KEY`
+   - `GIFT_BIRTHDAY_MARCEL`
+   - `GIFT_BIRTHDAY_MENTARI`
+
+4. Klik **Deploy**. Buka `/api/health` pada domain hasil deploy. Respons `{"ok":true}` menunjukkan API tersedia dan konfigurasi dasar terbaca. Coba login untuk menguji koneksi Supabase. Jika mengubah variabel, lakukan **Redeploy**. Jangan bagikan tautan sebelum kedua pemilik mengatur pertanyaan pribadi. Kalian bisa mengaturnya di aplikasi lokal sebelum deploy karena Supabase dipakai bersama.
+5. Deploy tidak menghapus data Supabase dan tidak menjalankan migrasi otomatis. Untuk proyek Supabase baru ikuti bagian akses di atas. SQLite hanya untuk server lokal. Gunakan database terpisah jika mengaktifkan Preview untuk pengujian.
+
+Panduan resmi [Node.js Functions](https://vercel.com/docs/functions/runtimes/node-js), [environment variables](https://vercel.com/docs/environment-variables/managing-environment-variables), dan [integrasi Git](https://vercel.com/docs/git).
+
 ## Menjalankan di server
 
 Gunakan hosting Node.js 24.12+ dengan HTTPS. Masukkan nilai dari `.env` ke pengaturan lingkungan server. Simpan kunci dan tanggal lahir hanya di server. Aplikasi memerlukan API Express bersama hasil build Vite. Port mengikuti variabel `PORT` dari hosting.
