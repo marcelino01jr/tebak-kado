@@ -38,3 +38,40 @@ test('Gifts open immediately after both correct guesses, even on formerly schedu
   state.revealAt = Date.now() + 86400000;
   assert.equal(view('Mentari').gift.a, 'Hoodie');
 });
+
+test('Compatibility is private until both lock a round and leaves progress unchanged', () => {
+  const { state, play, view } = game();
+  const initial = view('Marcel');
+  const submit = (name, round, answers) => play(name, 'compatibility', { round, answers });
+  submit('Marcel', 0, [0, 1, 2]);
+  submit('Marcel', 1, [1, 2, 0]);
+  assert.deepEqual(view('Mentari').compatibility[0], { sent: false, partnerSent: true });
+  assert.deepEqual(view('Marcel').compatibility[0], { sent: true, partnerSent: false });
+  submit('Mentari', 0, [0, 1, 1]);
+  assert.deepEqual(view('Mentari').compatibility[0].result, { mine: [0, 1, 1], theirs: [0, 1, 2], matches: 2 });
+  assert.equal(view('Marcel').compatibility[0].result.matches, 2);
+  assert.equal(view('Mentari').compatibility[1].result, undefined);
+  assert.deepEqual(view('Marcel').me, initial.me);
+  assert.deepEqual(view('Marcel').love, initial.love);
+  assert.equal(state.revealAt, null);
+  assert.throws(() => submit('Marcel', 0, [1, 1, 1]));
+  assert.equal(view('Marcel').compatibility[0].result.matches, 2);
+});
+
+test('Compatibility rejects skipped rounds and malformed answers, works after the finale', () => {
+  const { state, play, view } = game();
+  for (const p of Object.values(state.players)) p.level = 9;
+  state.revealAt = Date.now();
+  const submit = (name, round, answers) => play(name, 'compatibility', { round, answers });
+  for (const i of [-1, '0', 1, 3, 1.1]) assert.throws(() => submit('Marcel', i, [0, 0, 0]));
+  for (const a of [null, [], [1,2], [0,0,3], [1,-1,2], [0,'1',2], [0,1,2,0]]) {
+    assert.throws(() => submit('Marcel', 0, a));
+  }
+  for (const i of [0,1,2]) {
+    submit('Marcel', i, [1,1,1]);
+    submit('Mentari', i, [i,i,i]);
+  }
+  assert.deepEqual(view('Marcel').compatibility.map(r => r.result.matches), [0,3,0]);
+  assert.equal(view('Mentari').me.level, 10);
+  assert.throws(() => submit('Mentari', 3, [0,0,0]));
+});

@@ -15,6 +15,8 @@ npm.cmd run dev
 
 Buka `http://localhost:3000`. Untuk kuis pembuka, pilih satu jawaban benar per soal atau tekan **Ubah** untuk menyesuaikan. Setelah kuis pembuka, pilih **Kenangan** untuk menyiapkan tiga soal pilihan ganda tentang dirimu, satu foto persegi untuk puzzle, tiga soal pilihan ganda tentang foto, pesan, dan kalimat acak. Soal, pesan dan kalimat sudah terisi. Cukup pilih jawaban dan unggah foto. Di **Kado**, tulis nama kado dan minimal tiga petunjuk. Surat bersifat opsional. Harga dan varian opsional. Kedua kiriman otomatis diterima oleh pasangan di tahap yang sesuai. Periksa isinya sebelum mengirim karena kiriman terkunci sepanjang perjalanan ini.
 
+**Love Compatibility** ada di tab **Main** setelah kuis pembuka. Pilih tiga jawaban tiap ronde dan kunci pilihanmu. Kalian bisa lanjut ke ronde berikutnya tanpa saling menunggu. Hasil per ronde terbuka setelah kedua pemain mengirim jawaban. Skor menampilkan persentase pilihan yang sama dari semua ronde yang sudah terbuka. Draf tersimpan di tab masing-masing. Jawaban yang dikunci disimpan dalam data petualangan yang sama, tanpa migrasi tambahan. Permainan ini opsional dan tidak mengubah medali, Love Meter atau syarat buka kado.
+
 **Love Meter** menghitung persentase jawaban yang cocok dengan kunci pasangan dari percobaan pertama di kuis pengenalan dan foto. Ada maksimal 12 jawaban dari dua pemain. Untuk babak lama yang belum mencatat percobaan pertama, permainan memakai skor yang tersimpan.
 
 **Buka kado bersama** langsung setelah kedua pemain menebak dengan benar.

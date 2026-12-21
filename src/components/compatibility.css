@@ -1,0 +1,107 @@
+.compat-link, .compat-heading {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  justify-content:space-between;
+  border-radius:18px;
+  text-align:left;
+}
+.compat-link {
+  padding:14px 17px;
+  background:linear-gradient(105deg,var(--rose-soft),var(--surface));
+  color:var(--accent);
+  border:1px solid var(--line);
+}
+.compat-link:hover { border-color:var(--accent); }
+.compat-icon {
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  width:46px;
+  height:46px;
+  flex:none;
+  color:var(--on-accent);
+  background:var(--accent);
+}
+.compat-link > span:nth-child(2) { flex:1; }
+.compat-link strong { font:600 1.22rem/1.2 var(--font-display); }
+.compat-link small, .compat-form small, .compat-tabs small { display:block; font-size:.8rem; color:var(--muted); }
+.compat-link small { margin-top:3px; }
+.compat, .compat-form, .compat-results {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:16px;
+}
+.compat-back { display:flex; justify-self:start; align-items:center; gap:7px; min-height:44px; color:var(--pine); font-weight:700; font-size:.85rem; }
+.compat-heading {
+  padding:clamp(16px,3vw,28px);
+  color:#fff8ec;
+  background:radial-gradient(ellipse at top right,#ab5261,transparent 60%),linear-gradient(110deg,#461221,#79263a);
+}
+.compat-heading small { font-size:.7rem; text-transform:uppercase; font-weight:700; letter-spacing:.1em; color:#ffdfbd; }
+.compat-heading h2 { margin-block:6px; text-wrap:balance; scroll-margin-block:45px; }
+.compat-heading p { font-size:.86rem; }
+.compat-heading svg { flex:none; color:#ffd2bc; }
+.compat-score {
+  flex:none;
+  width:clamp(66px,10vw,92px);
+  aspect-ratio:1;
+  display:grid;
+  place-items:center;
+  font:600 clamp(1.24rem,3vw,1.75rem) var(--font-display);
+  border-radius:50%;
+  border:3px double #ffdeb6;
+  background:#380e214d;
+}
+.compat-tabs, .compat-form fieldset > div {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+}
+.compat-tabs button, .compat-form label, .compat-results article {
+  min-width:0;
+  border-radius:14px;
+  background:var(--surface);
+  border:1px solid var(--line);
+}
+.compat-tabs button {
+  display:grid;
+  justify-items:center;
+  gap:3px;
+  font-size:.92rem;
+  font-weight:700;
+  padding:12px 2px;
+  color:var(--pine);
+}
+.compat-tabs [aria-pressed=true], .compat-form label:has(:checked) { background:var(--rose-soft); color:var(--accent); border-color:var(--accent); }
+.compat-tabs button:disabled { opacity:.65; }
+.compat-form fieldset { min-width:0; padding:0; border:0; }
+.compat-form legend { font-weight:700; margin-bottom:10px; font-size:.96rem; }
+.compat-form label { display:flex; align-items:center; gap:9px; min-height:48px; padding:11px 12px; cursor:pointer; font-size:.88rem; }
+.compat-form input { width:17px; height:17px; flex:none; accent-color:var(--accent); }
+.compat-form label:has(:focus-visible) { outline:2px solid var(--gold); }
+.compat-form > p, .compat-results > p, .compat-wait p { color:var(--muted); font-size:.93rem; }
+.compat-results h3, .compat-wait h3 { font:600 1.5rem var(--font-display); color:var(--pine); }
+.compat-results article { padding:16px; }
+.compat-results .same, .compat-wait { background:var(--pine-soft); color:var(--pine); }
+.compat-results .same p { display:flex; gap:7px; align-items:center; }
+.compat-results svg { flex:none; }
+.compat-results article div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.compat-results article p { font-size:.9rem; margin-top:9px; }
+.compat-results article small { display:block; color:var(--accent); font-weight:700; }
+.compat-wait { border-radius:18px; display:grid; justify-items:center; text-align:center; padding:24px 16px; gap:9px; }
+@media(max-width:720px) {
+  .compat-form fieldset > div { grid-template-columns:minmax(0,1fr); }
+  .compat-link { padding:12px; gap:9px; }
+  .compat-icon { width:38px; height:38px; }
+  .compat-link strong { font-size:1.06rem; }
+  .compat-heading h2 { font-size:clamp(1.16rem,5.4vw,1.5rem); }
+  .compat-tabs { gap:5px; }
+  .compat-tabs button { font-size:.82rem; }
+  .compat-tabs small { font-size:.69rem; }
+}
+@media(max-width:370px) {
+  .compat-heading { padding:12px; gap:6px; }
+  .compat-heading h2 { font-size:1.1rem; }
+  .compat-results article div { grid-template-columns:minmax(0,1fr); gap:0; }
+}

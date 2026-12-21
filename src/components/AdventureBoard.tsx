@@ -11,8 +11,9 @@ import { AdventureGames, Tree } from './AdventureGames';
 import { AdventureFinale } from './AdventureFinale';
 import { CreatePackageForm } from './CreatePackageForm';
 import './adventure.css';
+import { Compatibility, CompatibilityLink } from './Compatibility';
 
-type Panel = 'play' | 'prepare' | 'gift' | 'map' | 'archive';
+type Panel = 'play' | 'prepare' | 'gift' | 'map' | 'archive' | 'compatibility';
 
 function LoveMeter({ love }: { love: Adventure['love'] }) {
   const percent = love.total ? Math.round(100 * love.matches / love.total) : null;
@@ -47,7 +48,7 @@ export function AdventureBoard({ player, partner, celebrate, children }: {
   const inFlight = useRef(false);
   const stage = useRef<HTMLElement>(null);
   const open = (target: Panel) => {
-    saveDraft('panel-' + player, target === 'prepare' || target === 'gift' ? target : null);
+    saveDraft('panel-' + player, target === 'prepare' || target === 'gift' || target === 'compatibility' ? target : null);
     setPanel(target);
     if (target !== 'play') setNotice('');
     setError('');
@@ -62,7 +63,12 @@ export function AdventureBoard({ player, partner, celebrate, children }: {
     latest.current = next;
     setState(next);
     if (!prev) return;
-    if (next.me.level > prev.me.level) {
+    const revealed = next.compatibility.findIndex((r, i) => r.result && !prev.compatibility[i].result);
+    if (revealed >= 0 && next.me.level === prev.me.level) {
+      setNotice('Hasil Love Compatibility ronde ' + (revealed + 1) + ' sudah terbuka!');
+      christmasAudio.playClueChime();
+      if (next.compatibility.every(r => r.result)) celebrate();
+    } else if (next.me.level > prev.me.level) {
       saveDraft('panel-' + player, null);
       try {
         localStorage.removeItem('adventure-replies-' + partner + '-' + prev.me.level);
@@ -106,7 +112,7 @@ export function AdventureBoard({ player, partner, celebrate, children }: {
       if (document.visibilityState === 'visible') await refresh(controller.signal);
       if (controller.signal.aborted) return;
       const current = latest.current;
-      if (current?.me.level === 10) return;
+      if (current?.me.level === 10 && (panel !== 'compatibility' || current.compatibility.every(r => r.result))) return;
       timer = window.setTimeout(poll, current?.me.level === 9 ? 1500 : 2800);
     };
     void poll();
@@ -119,7 +125,7 @@ export function AdventureBoard({ player, partner, celebrate, children }: {
       clearTimeout(timer);
       document.removeEventListener('visibilitychange', wake);
     };
-  }, [refresh]);
+  }, [refresh, panel]);
 
   const play: Play = async (action, payload = {}) => {
     if (inFlight.current || !latest.current) return false;
@@ -183,6 +189,7 @@ export function AdventureBoard({ player, partner, celebrate, children }: {
             <Icon size={17} /> {label}
           </button>)}
         </nav>
+        {panel === 'play' && <CompatibilityLink progress={state.compatibility} onOpen={() => open('compatibility')} />}
         {notice && <p className="notice" role="status"><Bell size={16} />{notice}</p>}
         {(error || offline) && <p role="alert" className="notice error">{error || offline}</p>}
         {other.pending && <div className="confirm-box">
@@ -190,6 +197,8 @@ export function AdventureBoard({ player, partner, celebrate, children }: {
           <ol>{other.spins.map(i => <li key={i}>{tasks[i]}</li>)}</ol>
           <button className="game-primary" disabled={busy} onClick={() => void play('confirm')}>Ya, ketiganya selesai</button>
         </div>}
+        {panel === 'compatibility' && <Compatibility player={player} partner={partner} progress={state.compatibility}
+          busy={busy} play={play} onClose={() => open('play')} />}
         <div hidden={panel !== 'prepare'}>
           {me.prepared ? <p>Foto dan pertanyaanmu sudah terkirim ke {partner}.</p> :
             <AdventureSetup player={player} partner={partner} play={play} busy={busy} />}

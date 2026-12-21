@@ -1,3 +1,4 @@
+import { rounds } from '../src/types/compatibility.ts';
 import { validRound } from '../src/utils/choices.ts';
 import { randomInt } from 'node:crypto';
 import type { GiftPackage } from '../src/types/gift.ts';
@@ -10,6 +11,7 @@ interface Player {
   level: number;
   setup?: Memories;
   gift?: GiftPackage;
+  compatibility?: number[][];
   firstQuiz?: number;
   firstMemory?: number;
   quizScore?: number;
@@ -102,6 +104,13 @@ export function viewJourney(state: Journey, player: string, partner: string, ver
   const revealed = me.level >= 9 && other.level >= 9;
   const view: Adventure = {
     me: progress(me, revealed), other: progress(other, revealed), version, revision: me.revision, now,
+    compatibility: rounds.map((_, i) => {
+      const mine = me.compatibility?.[i];
+      const theirs = other.compatibility?.[i];
+      if (!mine || !theirs) return { sent: !!mine, partnerSent: !!theirs };
+      const matches = mine.filter((choice, j) => choice === theirs[j]).length;
+      return { sent: true, partnerSent: true, result: { mine, theirs, matches } };
+    }),
     love: loveMeter([me, other]), revealAt: revealed ? Math.min(state.revealAt ?? now, now) : null, moves: me.moves, misses: me.misses,
     quizScore: me.quizScore, memoryScore: me.memoryScore,
   };
@@ -130,6 +139,17 @@ export function advance(state: Journey, player: string, partner: string, action:
   const setup = other.setup;
   me.revision++;
   switch (action) {
+    case 'compatibility': {
+      const { round, answers } = data;
+      requireMove(typeof round === 'number' && Number.isInteger(round) && round >= 0 && round < rounds.length);
+      requireMove(round === (me.compatibility?.length ?? 0), 'Ronde sudah dikunci atau belum tersedia.');
+      const questions = rounds[round].questions;
+      requireMove(Array.isArray(answers) && answers.length === questions.length &&
+        questions.every((row, i) => Number.isInteger(answers[i]) && answers[i] >= 0 && answers[i] < row.length - 1),
+        'Pilih satu jawaban di setiap soal.');
+      (me.compatibility ??= []).push([...answers]);
+      return '';
+    }
     case 'prepare': {
       requireMove(!me.setup, 'Kenanganmu sudah dikirim.');
       const phrase = clean(data.phrase, 160);

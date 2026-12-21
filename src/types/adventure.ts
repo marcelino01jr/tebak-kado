@@ -1,3 +1,4 @@
+import type { CompatibilityRound } from './compatibility';
 import type { GiftPackage } from './gift';
 
 export const levels = [
@@ -46,6 +47,7 @@ export interface Adventure {
   revision: number;
   now: number;
   revealAt: number | null;
+  compatibility: CompatibilityRound[];
   love: { matches: number; total: number };
   me: Progress;
   other: Progress;
