@@ -1,0 +1,37 @@
+.couple-extras,.wl-modes,.wl-votes { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px }
+.likely-link { background:linear-gradient(115deg,var(--pine-soft),var(--surface));color:var(--pine) }
+.likely-link .compat-icon { background:#185346;color:#ffdf9b }
+.likely { display:grid;grid-template-columns:minmax(0,1fr);gap:12px;color:var(--ink) }
+.likely small { color:var(--muted);text-align:center }
+.likely progress { width:100%;height:9px;accent-color:var(--accent) }
+.wl-card { display:grid;gap:18px;text-align:center;border:1px solid var(--line);border-radius:24px;
+  padding:clamp(16px,4vw,38px);background:radial-gradient(ellipse at top left,var(--rose-soft),transparent 60%),linear-gradient(150deg,var(--surface) 50%,var(--pine-soft)) }
+.wl-card h2 { margin:auto;max-width:30ch;font:600 clamp(1.45rem,3vw,2rem)/1.18 var(--font-display);text-wrap:balance }
+.wl-card p { margin:auto;max-width:48ch;font-size:.95rem;line-height:1.55 }
+.wl-label,.wl-stats span,.wl-reveal strong { color:var(--accent);font-weight:700 }
+.wl-label { text-transform:uppercase;font-size:.76rem;letter-spacing:.12em }
+.wl-modes button,.wl-votes button,.wl-react button,.wl-history {
+  min-height:48px;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:10px 6px;
+  color:var(--ink);font-weight:600;transition:transform .2s,border-color .2s }
+.wl-modes button:first-child { grid-column:1/-1;background:#184e40;color:#fff6df }
+.wl-votes button { display:grid;gap:6px;place-items:center;padding:18px 0;font-size:1.07rem;box-shadow:0 4px var(--line) }
+.wl-votes span { font-size:2rem }
+.wl-react,.wl-controls,.wl-stats,.wl-history { display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap }
+.wl-history { width:100%;margin-top:6px;padding:10px;font-size:.9rem }
+.wl-react { justify-content:center;margin:10px 0 }
+.wl-react button { width:46px;font-size:1.35rem;border-radius:50% }
+.wl-react [aria-pressed=true],.wl-card button:hover { border-color:var(--accent);transform:translateY(-2px) }
+.wl-react [aria-pressed=true] { background:var(--rose-soft) }
+.wl-controls .game-primary { margin-left:auto }
+.likely summary { cursor:pointer;padding:12px 0;color:var(--muted) }
+@media (prefers-reduced-motion:no-preference) {
+  .wl-reveal { animation:wl-flip .42s ease-out }
+  @keyframes wl-flip { from { transform:perspective(600px) rotateX(-80deg);opacity:0 } }
+}
+@media(max-width:760px) { .couple-extras { grid-template-columns:minmax(0,1fr) } }
+@media(max-width:420px) {
+  .wl-modes,.wl-votes { gap:8px }
+  .wl-modes button,.wl-controls button { font-size:.86rem }
+  .wl-card { padding:16px 10px }
+  .wl-controls button { padding-inline:10px }
+}

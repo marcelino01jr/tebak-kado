@@ -79,3 +79,9 @@ npm start
 ```
 
 `npm start` menyajikan frontend dan API dari server yang sama serta membaca konfigurasi `.env`. Port bawaan adalah 3000 dan bisa diatur lewat `PORT`. Jika memakai SQLite, arahkan `GIFT_DATA_DIR` ke direktori pada volume persisten agar paket tetap tersedia setelah redeploy.
+
+### Who’s Most Likely
+
+Buka Main → Who’s Most Likely dan pilih tema untuk memulai 15 kartu bersama. Ketuk satu nama per kartu. Pilihan terkunci otomatis dan baru terlihat oleh pasangan setelah keduanya memilih. Kalian bisa main di waktu berbeda selama masing-masing terhubung ke server. Setiap jawaban yang sama memberi masing-masing 10 Love Points tanpa mengubah tahap utama.
+
+Setelah selesai, pilih Simpan gambar untuk mengunduh ringkasan PNG. Saat ronde baru dimulai, server menyimpan 10 ronde sebelumnya di data perjalanan yang sama. Tidak perlu migrasi tambahan.

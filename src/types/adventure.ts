@@ -43,6 +43,7 @@ export interface Progress {
 }
 
 export interface Adventure {
+  likely: import('./likely').LikelyView[];
   version: number;
   revision: number;
   now: number;

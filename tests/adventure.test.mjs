@@ -75,3 +75,35 @@ test('Compatibility rejects skipped rounds and malformed answers, works after th
   assert.equal(view('Mentari').me.level, 10);
   assert.throws(() => submit('Mentari', 3, [0,0,0]));
 });
+
+test('Likely hides unmatched votes, locks choices, and awards both players only once', () => {
+  const {play, view} = game();
+  const a = 'Marcel', b = 'Mentari';
+  assert.deepEqual(view(a).likely, []);
+  assert.throws(() => play(a,'likely-start',{mode:'constructor'}));
+  play(a,'likely-start',{mode:'funny'});
+  const {id, cards} = view(a).likely[0];
+  assert.equal(new Set(cards).size,15);
+  assert.deepEqual(view(b).likely[0].cards,cards);
+  assert.throws(() => play(b,'likely-start',{mode:'mix'}));
+  const vote = (name,index,choice) => play(name,'likely-vote',{id,index,choice});
+  const react = emoji => play(b,'likely-react',{id,index:0,emoji});
+  assert.throws(() => vote(a,1,b));
+  assert.throws(() => vote(a,0,'Santa'));
+  const before = view(a).me.points;
+  for(let i=0;i<15;i++) vote(a,i,a);
+  assert.deepEqual(view(b).likely[0].votes[a],[]);
+  assert.throws(() => react('😂'));
+  vote(b,0,a);
+  assert.deepEqual(view(b).likely[0].votes[a],[a]);
+  assert.throws(() => vote(b,0,b));
+  assert.throws(() => react('invalid'));
+  react('😂');
+  assert.equal(view(a).likely[0].reactions[b][0],'😂');
+  for(let i=1;i<15;i++) vote(b,i,b);
+  for(const name of [a,b]) assert.equal(view(name).me.points,before+10);
+  assert.ok(view(b).likely[0].finishedAt);
+  play(b,'likely-start',{mode:'mix'});
+  assert.equal(view(a).likely[1].id,id);
+  assert.throws(() => vote(a,0,a));
+});

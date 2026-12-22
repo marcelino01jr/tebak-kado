@@ -1,6 +1,7 @@
 import { rounds } from '../src/types/compatibility.ts';
 import { validRound } from '../src/utils/choices.ts';
-import { randomInt } from 'node:crypto';
+import { cards, modes, reactions, roundSize, type LikelyGame, type Mode } from '../src/types/likely.ts';
+import { randomInt, randomUUID } from 'node:crypto';
 import type { GiftPackage } from '../src/types/gift.ts';
 import type { Adventure, Memories, Progress, Question } from '../src/types/adventure.ts';
 import { ornaments, symbols, tasks } from '../src/types/adventure.ts';
@@ -11,6 +12,7 @@ interface Player {
   level: number;
   setup?: Memories;
   gift?: GiftPackage;
+  likelyPoints?: number;
   compatibility?: number[][];
   firstQuiz?: number;
   firstMemory?: number;
@@ -29,6 +31,7 @@ interface Player {
 }
 
 export interface Journey {
+  likely?: LikelyGame[];
   players: Record<string, Player>;
   revealAt: number | null;
 }
@@ -85,7 +88,7 @@ function progress(player: Player, revealed: boolean): Progress {
   return {
     level, prepared: !!player.setup, sealed: !!player.gift, pending: player.pending,
     decorations: player.decorations, spins: player.spins,
-    points: level * 100 + (player.quizScore ?? 0) * 5 + (player.memoryScore ?? 0) * 10
+    points: (player.likelyPoints ?? 0) + level * 100 + (player.quizScore ?? 0) * 5 + (player.memoryScore ?? 0) * 10
       + (level >= 9 ? Math.max(5, 50 - player.misses * 5) : 0),
   };
 }
@@ -104,6 +107,14 @@ export function viewJourney(state: Journey, player: string, partner: string, ver
   const revealed = me.level >= 9 && other.level >= 9;
   const view: Adventure = {
     me: progress(me, revealed), other: progress(other, revealed), version, revision: me.revision, now,
+    likely: (state.likely ?? []).map(game => ({
+      ...game,
+      partnerCount: game.votes[partner].length,
+      votes: {
+        [player]: [...game.votes[player]],
+        [partner]: game.votes[partner].slice(0, game.votes[player].length),
+      },
+    })),
     compatibility: rounds.map((_, i) => {
       const mine = me.compatibility?.[i];
       const theirs = other.compatibility?.[i];
@@ -139,6 +150,37 @@ export function advance(state: Journey, player: string, partner: string, action:
   const setup = other.setup;
   me.revision++;
   switch (action) {
+    case 'likely-start': {
+      requireMove(!state.likely?.length || state.likely[0].finishedAt, 'Lanjutkan dulu permainan yang sedang berjalan.');
+      requireMove(typeof data.mode === 'string' && Object.hasOwn(modes, data.mode));
+      const mode = data.mode as Mode;
+      const pool = cards.flatMap((card, i) => mode === 'mix' || mode === card.mode ? [i] : []);
+      state.likely = [{
+        id: randomUUID(), mode, cards: shuffled(pool).slice(0, roundSize),
+        votes: { [player]: [], [partner]: [] }, reactions: { [player]: {}, [partner]: {} },
+      }, ...(state.likely ?? []).slice(0, 10)];
+      return '';
+    }
+    case 'likely-vote':
+    case 'likely-react': {
+      const game = state.likely?.find(g => g.id === data.id);
+      const { index, choice, emoji } = data;
+      requireMove(game && typeof index === 'number' && Number.isInteger(index) && index >= 0 && index < game.cards.length);
+      const mine = game.votes[player];
+      const theirs = game.votes[partner];
+      if (action === 'likely-react') {
+        requireMove(mine[index] && theirs[index] && typeof emoji === 'string' && reactions.includes(emoji));
+        game.reactions[player][index] = emoji;
+        return '';
+      }
+      requireMove(!game.finishedAt && index === mine.length && (choice === player || choice === partner));
+      mine.push(choice);
+      if (theirs[index] === choice) {
+        for (const person of [me, other]) person.likelyPoints = (person.likelyPoints ?? 0) + 10;
+      }
+      if (mine.length === game.cards.length && theirs.length === game.cards.length) game.finishedAt = Date.now();
+      return '';
+    }
     case 'compatibility': {
       const { round, answers } = data;
       requireMove(typeof round === 'number' && Number.isInteger(round) && round >= 0 && round < rounds.length);
