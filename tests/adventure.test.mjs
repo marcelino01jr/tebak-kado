@@ -107,3 +107,52 @@ test('Likely hides unmatched votes, locks choices, and awards both players only 
   assert.equal(view(a).likely[1].id,id);
   assert.throws(() => vote(a,0,a));
 });
+
+test('Draw My Love keeps prompts private, validates ink, rotates roles and scores once', () => {
+  const {play, view} = game();
+  let artist = 'Marcel', guesser = 'Mentari';
+  let id;
+  const lines = [[0,4,0,0,480,320],[1,10,100,100]];
+  assert.deepEqual(view(artist).drawings,[]);
+  const words = new Set();
+  for (let i=0; i<6; i++) {
+    play(artist,'draw-start',{id});
+    const drawing = view(artist).drawings.at(-1);
+    id = drawing.id;
+    words.add(drawing.answer);
+    const secret = view(guesser).drawings.at(-1);
+    assert.equal(secret.answer,undefined);
+    assert.equal(secret.options,undefined);
+    assert.throws(() => play(guesser,'draw-start',{id}));
+    assert.throws(() => play(guesser,'draw-send',{id,lines}));
+    assert.throws(() => play(guesser,'draw-guess',{id,guess:drawing.answer}));
+    for(const invalid of [[], [[7,4,2,3]], [[0,4,22]], [[1,4,2,321]], [[1,4,...Array(2802).fill(2)]]]) {
+      assert.throws(() => play(artist,'draw-send',{id,lines:invalid}));
+    }
+    play(artist,'draw-send',{id,lines});
+    assert.throws(() => play(artist,'draw-send',{id,lines}));
+    const shown = view(guesser).drawings.at(-1);
+    assert.deepEqual(shown.lines,lines);
+    assert.equal(shown.answer,undefined);
+    assert.equal(new Set(shown.options).size,4);
+    assert.ok(shown.options.includes(drawing.answer));
+    const guess = shown.options.find(x => x !== drawing.answer);
+    assert.throws(() => play(artist,'draw-guess',{id,guess}));
+    assert.throws(() => play(guesser,'draw-guess',{id:'old',guess}));
+    play(guesser,'draw-guess',{id,guess});
+    assert.throws(() => play(guesser,'draw-guess',{id,guess}));
+    const before = view(artist).me.points;
+    const correct = () => play(guesser,'draw-guess',{id,guess:drawing.answer});
+    correct();
+    assert.throws(correct);
+    assert.equal(view(guesser).drawings.at(-1).answer,drawing.answer);
+    assert.equal(view(guesser).me.points,before+20);
+    assert.equal(view(artist).me.points,before+20);
+    assert.throws(() => play(artist,'draw-start',{id}));
+    [artist,guesser] = [guesser,artist];
+  }
+  assert.equal(words.size,6);
+  play(artist,'draw-start',{id});
+  assert.equal(view(artist).drawings.length,1);
+  assert.equal(view(artist).me.level,1);
+});

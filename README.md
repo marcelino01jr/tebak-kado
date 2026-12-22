@@ -85,3 +85,9 @@ npm start
 Buka Main → Who’s Most Likely dan pilih tema untuk memulai 15 kartu bersama. Ketuk satu nama per kartu. Pilihan terkunci otomatis dan baru terlihat oleh pasangan setelah keduanya memilih. Kalian bisa main di waktu berbeda selama masing-masing terhubung ke server. Setiap jawaban yang sama memberi masing-masing 10 Love Points tanpa mengubah tahap utama.
 
 Setelah selesai, pilih Simpan gambar untuk mengunduh ringkasan PNG. Saat ronde baru dimulai, server menyimpan 10 ronde sebelumnya di data perjalanan yang sama. Tidak perlu migrasi tambahan.
+
+### Draw My Love
+
+Buka Main → Draw My Love. Pemain yang memulai mendapat kata rahasia. Gambar dengan jari atau mouse, lalu tekan Kirim gambar. Draf disimpan di tab browser yang sama. Pasangan bisa menebak nanti dengan memilih satu dari empat jawaban. Setiap jawaban benar memberi kedua pemain 30, 20, 10, atau 5 poin sesuai jumlah percobaan.
+
+Setelah benar, penebak memulai ronde selanjutnya sebagai penggambar. Galeri berisi enam ronde terakhir dalam satu permainan dan diganti saat permainan baru dimulai. Data tersimpan bersama progres petualangan tanpa migrasi baru.

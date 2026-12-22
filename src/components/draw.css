@@ -1,0 +1,35 @@
+.draw-link {
+  grid-column:1/-1;
+  background:linear-gradient(110deg,var(--pine-soft),var(--surface) 53%,var(--rose-soft));
+}
+.draw-link .compat-icon { background:#9c3551; color:#ffedbd }
+.draw,.draw-card,.draw-gallery,.draw-options { display:grid; gap:14px; grid-template-columns:minmax(0,1fr) }
+.draw-card {
+  text-align:center; padding:clamp(12px,3vw,26px); border-radius:22px;
+  border:1px solid var(--line); color:var(--ink);
+  background:linear-gradient(155deg,var(--rose-soft),var(--surface) 36%,var(--surface) 66%,var(--pine-soft));
+}
+.draw-title,.draw-tools,.draw-tools div,.draw-tools button { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px }
+.draw-title { color:var(--accent); font-weight:700; font-size:.9rem }
+.draw-art { width:min(100%,260px); margin:auto }
+.draw-card h2 { font:600 clamp(1.48rem,3vw,2rem)/1.18 var(--font-display); margin:0; text-wrap:balance }
+.draw-card p { max-width:42ch; margin:auto; font-size:.95rem; line-height:1.5 }
+.draw-card small,.draw-gallery figcaption { color:var(--muted); font-size:.83rem }
+.draw-paper { display:block; width:100%; aspect-ratio:3/2; background:white; border-radius:12px; box-shadow:0 0 0 1px #cfc6b9,0 5px 12px #54261b0c }
+.draw-edit { cursor:crosshair; touch-action:none; user-select:none }
+.draw-tools button { font-size:.85rem; color:var(--pine); padding:6px; min-height:38px }
+.draw-tools div { gap:1px }
+.draw-tools div button { width:36px; border-radius:50%; min-height:36px; justify-content:center }
+.draw-tools i { display:block; width:23px; height:23px; border-radius:50%; background:var(--ink) }
+.draw-tools button[aria-pressed=true] { box-shadow:inset 0 0 0 2px var(--ink); background:var(--surface) }
+.draw button:disabled { opacity:.45 }
+.draw-options,.draw-gallery { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+.draw-options button { min-height:50px; padding:8px 4px; overflow-wrap:anywhere }
+.draw-options button:disabled { text-decoration:line-through }
+.draw-gallery figure { margin:0; text-align:center; padding:7px }
+.draw-gallery figcaption { margin-top:10px; overflow-wrap:anywhere }
+@media(min-width:700px) { .draw-gallery {grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media(max-width:380px) {
+  .draw-tools div button { width:32px; min-height:32px; padding:4px }
+  .draw-options button { font-size:.82rem }
+}

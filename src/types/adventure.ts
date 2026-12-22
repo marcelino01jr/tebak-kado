@@ -43,6 +43,7 @@ export interface Progress {
 }
 
 export interface Adventure {
+  drawings: import('./drawing').Drawing[];
   likely: import('./likely').LikelyView[];
   version: number;
   revision: number;

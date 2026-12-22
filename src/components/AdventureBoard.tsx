@@ -12,10 +12,11 @@ import { AdventureGames, Tree } from './AdventureGames';
 import { AdventureFinale } from './AdventureFinale';
 import { CreatePackageForm } from './CreatePackageForm';
 import './adventure.css';
+import { DrawMyLove, DrawingLink } from './DrawMyLove';
 import { MostLikely, LikelyLink } from './MostLikely';
 import { Compatibility, CompatibilityLink } from './Compatibility';
 
-type Panel = 'play' | 'prepare' | 'gift' | 'map' | 'archive' | 'compatibility' | 'likely';
+type Panel = 'play' | 'prepare' | 'gift' | 'map' | 'archive' | 'compatibility' | 'likely' | 'draw';
 
 function LoveMeter({ love }: { love: Adventure['love'] }) {
   const percent = love.total ? Math.round(100 * love.matches / love.total) : null;
@@ -50,7 +51,7 @@ export function AdventureBoard({ player, partner, celebrate, children }: {
   const inFlight = useRef(false);
   const stage = useRef<HTMLElement>(null);
   const open = (target: Panel) => {
-    saveDraft('panel-' + player, target === 'prepare' || target === 'gift' || target === 'compatibility' || target === 'likely' ? target : null);
+    saveDraft('panel-' + player, target === 'prepare' || target === 'gift' || target === 'compatibility' || target === 'likely' || target === 'draw' ? target : null);
     setPanel(target);
     if (target !== 'play') setNotice('');
     setError('');
@@ -65,6 +66,7 @@ export function AdventureBoard({ player, partner, celebrate, children }: {
     latest.current = next;
     setState(next);
     if (!prev) return;
+    if (next.drawings.at(-1)?.score && !prev.drawings.at(-1)?.score) celebrate();
     if (next.likely[0]?.finishedAt && !prev.likely[0]?.finishedAt) celebrate();
     const revealed = next.compatibility.findIndex((r, i) => r.result && !prev.compatibility[i].result);
     if (revealed >= 0 && next.me.level === prev.me.level) {
@@ -115,7 +117,7 @@ export function AdventureBoard({ player, partner, celebrate, children }: {
       if (document.visibilityState === 'visible') await refresh(controller.signal);
       if (controller.signal.aborted) return;
       const current = latest.current;
-      if (current?.me.level === 10 && panel !== 'likely' && (panel !== 'compatibility' || current.compatibility.every(r => r.result))) return;
+      if (current?.me.level === 10 && panel !== 'draw' && panel !== 'likely' && (panel !== 'compatibility' || current.compatibility.every(r => r.result))) return;
       timer = window.setTimeout(poll, current?.me.level === 9 ? 1500 : 2800);
     };
     void poll();
@@ -195,7 +197,10 @@ export function AdventureBoard({ player, partner, celebrate, children }: {
         {panel === 'play' && <div className="couple-extras">
           <CompatibilityLink progress={state.compatibility} onOpen={() => open('compatibility')} />
           <LikelyLink game={state.likely[0]} player={player} onOpen={() => open('likely')} />
+          <DrawingLink drawings={state.drawings} player={player} onOpen={() => open('draw')} />
         </div>}
+        {panel === 'draw' && <DrawMyLove drawings={state.drawings} player={player} partner={partner}
+          play={play} busy={busy} onClose={() => open('play')} />}
         {panel === 'likely' && <MostLikely games={state.likely} player={player} partner={partner}
           busy={busy} play={play} onClose={() => open('play')} />}
         {notice && <p className="notice" role="status"><Bell size={16} />{notice}</p>}

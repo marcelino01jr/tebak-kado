@@ -1,4 +1,5 @@
 import { displayName } from '../src/utils/displayName.ts';
+import { drawingRounds, validLines, type Drawing } from '../src/types/drawing.ts';
 import { rounds } from '../src/types/compatibility.ts';
 import { validRound } from '../src/utils/choices.ts';
 import { cards, modes, reactions, roundSize, type LikelyGame, type Mode } from '../src/types/likely.ts';
@@ -8,7 +9,19 @@ import type { Adventure, Memories, Progress, Question } from '../src/types/adven
 import { ornaments, symbols, tasks } from '../src/types/adventure.ts';
 import { giftHint, isGuessMatch } from '../src/utils/packageCodec.ts';
 
+const prompts = [
+  'Pohon Natal', 'Boneka salju', 'Kado', 'Lonceng', 'Rusa', 'Topi Santa', 'Bintang', 'Lilin',
+  'Kaos kaki', 'Permen tongkat', 'Keping salju', 'Syal', 'Sarung tangan', 'Kereta salju',
+  'Surat cinta', 'Cincin', 'Buket bunga', 'Hati', 'Boneka beruang', 'Balon', 'Kupu-kupu',
+  'Bulan sabit', 'Matahari', 'Pelangi', 'Gunung', 'Payung', 'Kamera', 'Jam tangan',
+  'Kucing', 'Kelinci', 'Ikan', 'Penguin', 'Paus', 'Kura-kura', 'Bebek', 'Gajah',
+  'Es krim', 'Pizza', 'Donat', 'Kue ulang tahun', 'Kopi', 'Semangka', 'Stroberi', 'Ceri',
+  'Pesawat', 'Sepeda', 'Rumah', 'Gitar', 'Mahkota', 'Kacamata', 'Mobil', 'Kapal layar',
+];
+type SecretDrawing = Drawing & { answer: string; options: string[] };
+
 interface Player {
+  drawingPoints?: number;
   revision: number;
   level: number;
   setup?: Memories;
@@ -32,6 +45,7 @@ interface Player {
 }
 
 export interface Journey {
+  drawings?: SecretDrawing[];
   likely?: LikelyGame[];
   players: Record<string, Player>;
   revealAt: number | null;
@@ -89,7 +103,7 @@ function progress(player: Player, revealed: boolean): Progress {
   return {
     level, prepared: !!player.setup, sealed: !!player.gift, pending: player.pending,
     decorations: player.decorations, spins: player.spins,
-    points: (player.likelyPoints ?? 0) + level * 100 + (player.quizScore ?? 0) * 5 + (player.memoryScore ?? 0) * 10
+    points: (player.drawingPoints ?? 0) + (player.likelyPoints ?? 0) + level * 100 + (player.quizScore ?? 0) * 5 + (player.memoryScore ?? 0) * 10
       + (level >= 9 ? Math.max(5, 50 - player.misses * 5) : 0),
   };
 }
@@ -108,6 +122,11 @@ export function viewJourney(state: Journey, player: string, partner: string, ver
   const revealed = me.level >= 9 && other.level >= 9;
   const view: Adventure = {
     me: progress(me, revealed), other: progress(other, revealed), version, revision: me.revision, now,
+    drawings: (state.drawings ?? []).map(({answer, options, ...drawing}) => ({
+      ...drawing,
+      ...(drawing.artist === player || drawing.score ? { answer } : {}),
+      ...(drawing.lines && drawing.artist !== player && !drawing.score ? { options } : {}),
+    })),
     likely: (state.likely ?? []).map(game => ({
       ...game,
       partnerCount: game.votes[partner].length,
@@ -151,6 +170,41 @@ export function advance(state: Journey, player: string, partner: string, action:
   const setup = other.setup;
   me.revision++;
   switch (action) {
+    case 'draw-start': {
+      const last = state.drawings?.at(-1);
+      requireMove(!last || (last.score && data.id === last.id && last.artist !== player),
+        'Tunggu giliranmu menggambar.');
+      const history = !last || state.drawings!.length === drawingRounds ? [] : state.drawings!;
+      const pool = prompts.filter(word => !history.some(d => d.answer === word));
+      const answer = pool[randomInt(pool.length)];
+      const options = shuffled(prompts.filter(word => word !== answer)).slice(0, 3);
+      options.splice(randomInt(4), 0, answer);
+      state.drawings = [...history, {
+        id: randomUUID(), artist: player, answer, options, misses: [],
+      }];
+      return '';
+    }
+    case 'draw-send':
+    case 'draw-guess': {
+      const drawing = state.drawings?.at(-1);
+      requireMove(drawing && drawing.id === data.id && !drawing.score);
+      if (action === 'draw-send') {
+        requireMove(player === drawing.artist && !drawing.lines && validLines(data.lines),
+          'Buat gambar dulu sebelum mengirim.');
+        drawing.lines = data.lines;
+        return '';
+      }
+      const guess = data.guess;
+      requireMove(drawing.lines && player !== drawing.artist && typeof guess === 'string'
+        && drawing.options.includes(guess) && !drawing.misses.includes(guess));
+      if (guess !== drawing.answer) {
+        drawing.misses.push(guess);
+        return '';
+      }
+      drawing.score = [30, 20, 10, 5][drawing.misses.length];
+      for (const person of [me, other]) person.drawingPoints = (person.drawingPoints ?? 0) + drawing.score;
+      return '';
+    }
     case 'likely-start': {
       requireMove(!state.likely?.length || state.likely[0].finishedAt, 'Lanjutkan dulu permainan yang sedang berjalan.');
       requireMove(typeof data.mode === 'string' && Object.hasOwn(modes, data.mode));
