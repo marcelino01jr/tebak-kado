@@ -285,7 +285,7 @@
 .journey-stats { min-width:min(310px,43%); }
 .journey-stats .player-stat p { font-size:.9rem; }
 .journey-stats .player-stat:last-child progress::-webkit-progress-value { background:#ffda99; }
-.game-panel nav { padding:5px; background:var(--surface); border:1px solid var(--line); border-radius:17px; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
+.game-panel nav { padding:5px; background:var(--surface); border:1px solid var(--line); border-radius:17px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
 .game-panel nav button { justify-content:center; min-height:45px; border:0; border-radius:12px; padding-inline:4px; }
 .game-panel nav [aria-pressed=true] { background:var(--accent); color:var(--on-accent); box-shadow:0 3px 9px #53263319; }
 .game-panel nav button:not([aria-pressed=true]):hover { color:var(--accent); background:var(--rose-soft); }
@@ -353,3 +353,8 @@
   .journey-banner h1 { font-size:1.8rem; }
   .memory-photo { width:min(100%,200px); }
 }
+
+.flow-header { display:grid;gap:5px }
+.flow-header h2 { margin:0;font:600 clamp(1.5rem,3vw,2.1rem)/1.15 var(--font-display);color:var(--ink) }
+.flow-header p { color:var(--muted);font-size:.86rem }
+.game-panel > [hidden] { display:none }

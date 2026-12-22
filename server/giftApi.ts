@@ -178,7 +178,7 @@ export function createGiftApi(env: GiftEnvironment = process.env) {
         const snapshot = await journeys.read(id, action === 'photo');
         const state = snapshot.state ?? newJourney();
         if (action === 'photo') {
-          res.json({ photo: state.players[player].level >= 2 ? snapshot.photo : null });
+          res.json({ photo: viewJourney(state, player, partner, snapshot.version).me.completed >= 6 ? snapshot.photo : null });
           return;
         }
         if (action === 'status') {

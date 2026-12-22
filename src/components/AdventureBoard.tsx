@@ -1,8 +1,8 @@
 import { displayName } from '../utils/displayName';
-import { readDraft, saveDraft } from '../utils/drafts';
+import { saveDraft } from '../utils/drafts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Award, Bell, Check, ChevronRight, Camera, Gift, Heart, Lock, Mail, Map, Sparkles, Star } from 'lucide-react';
+import { Award, Bell, Check, ChevronRight, Heart, Lock, Map, Sparkles, Star } from 'lucide-react';
 import { levels, medals, tasks } from '../types/adventure';
 import type { Adventure, Play } from '../types/adventure';
 import { post } from '../utils/giftApi';
@@ -16,7 +16,7 @@ import { DrawMyLove, DrawingLink } from './DrawMyLove';
 import { MostLikely, LikelyLink } from './MostLikely';
 import { Compatibility, CompatibilityLink } from './Compatibility';
 
-type Panel = 'play' | 'prepare' | 'gift' | 'map' | 'archive' | 'compatibility' | 'likely' | 'draw';
+type Panel = 'play' | 'map' | 'archive' | 'compatibility' | 'likely' | 'draw';
 
 function LoveMeter({ love }: { love: Adventure['love'] }) {
   const percent = love.total ? Math.round(100 * love.matches / love.total) : null;
@@ -41,7 +41,7 @@ export function AdventureBoard({ player, partner, celebrate, children }: {
   player: string; partner: string; celebrate: () => void; children: ReactNode;
 }) {
   const [state, setState] = useState<Adventure>();
-  const [panel, setPanel] = useState<Panel>(() => readDraft<Panel>('panel-' + player, 'play'));
+  const [panel, setPanel] = useState<Panel>('play');
   const [photo, setPhoto] = useState('');
   const [offline, setOffline] = useState('');
   const [error, setError] = useState('');
@@ -51,7 +51,6 @@ export function AdventureBoard({ player, partner, celebrate, children }: {
   const inFlight = useRef(false);
   const stage = useRef<HTMLElement>(null);
   const open = (target: Panel) => {
-    saveDraft('panel-' + player, target === 'prepare' || target === 'gift' || target === 'compatibility' || target === 'likely' || target === 'draw' ? target : null);
     setPanel(target);
     if (target !== 'play') setNotice('');
     setError('');
@@ -66,15 +65,7 @@ export function AdventureBoard({ player, partner, celebrate, children }: {
     latest.current = next;
     setState(next);
     if (!prev) return;
-    if (next.drawings.at(-1)?.score && !prev.drawings.at(-1)?.score) celebrate();
-    if (next.likely[0]?.finishedAt && !prev.likely[0]?.finishedAt) celebrate();
-    const revealed = next.compatibility.findIndex((r, i) => r.result && !prev.compatibility[i].result);
-    if (revealed >= 0 && next.me.level === prev.me.level) {
-      setNotice('Hasil Love Compatibility ronde ' + (revealed + 1) + ' sudah terbuka!');
-      christmasAudio.playClueChime();
-      if (next.compatibility.every(r => r.result)) celebrate();
-    } else if (next.me.level > prev.me.level) {
-      saveDraft('panel-' + player, null);
+    if (next.me.completed > prev.me.completed) {
       try {
         localStorage.removeItem('adventure-replies-' + partner + '-' + prev.me.level);
         if (prev.me.level === 3) localStorage.removeItem('adventure-order-' + partner);
@@ -82,11 +73,18 @@ export function AdventureBoard({ player, partner, celebrate, children }: {
       celebrate();
       christmasAudio.playWinFanfare();
       setPanel('play');
-      setNotice(next.feedback || 'Medali baru · ' + medals[next.me.level - 1]);
+      const summary = next.me.completed === 4
+        ? next.compatibility.reduce((sum,r) => sum + (r.result?.matches ?? 0),0) + ' dari 9 jawaban cocok!'
+        : next.me.completed === 5 ? next.likely[0].votes.Marcel.filter((v,i) => v === next.likely[0].votes.Mentari[i]).length + ' dari 15 pilihan kompak!'
+        : next.me.completed === 6 ? 'Galeri lengkap! +' + next.drawings.reduce((sum,d) => sum + (d.score ?? 0),0) + ' poin per orang.'
+        : '';
+      setNotice(summary || next.feedback || 'Medali baru · ' + medals[next.me.completed - 1]);
       requestAnimationFrame(() => stage.current?.scrollIntoView({ block: 'start' }));
+    } else if (next.drawings.at(-1)?.score && !prev.drawings.at(-1)?.score) {
+      celebrate();
     } else if (next.feedback) setNotice(next.feedback);
-    else if (next.other.level > prev.other.level) {
-      setNotice(displayName(partner) + ' menyelesaikan ' + levels[next.other.level - 1] + '!');
+    else if (next.other.completed > prev.other.completed) {
+      setNotice(displayName(partner) + ' menyelesaikan ' + levels[next.other.completed - 1] + '!');
       christmasAudio.playClueChime();
     } else if (next.other.prepared && !prev.other.prepared) setNotice('Kenangan dari ' + displayName(partner) + ' sudah datang!');
     else if (next.other.sealed && !prev.other.sealed) setNotice(displayName(partner) + ' sudah menyegel kado.');
@@ -100,7 +98,7 @@ export function AdventureBoard({ player, partner, celebrate, children }: {
       if (!signal?.aborted && !inFlight.current) {
         setOffline('');
         update(next);
-        if (!photo && next.me.level >= 2) {
+        if (!photo && next.me.completed >= 6) {
           const result = await post<{ photo: string }>('/api/adventure/photo', {}, signal);
           if (!signal?.aborted) setPhoto(result.photo);
         }
@@ -163,22 +161,30 @@ export function AdventureBoard({ player, partner, celebrate, children }: {
   const { me, other } = state;
   const props = { state, partner, play, busy, photo };
   const level = me.level;
+  const step = me.completed;
+  const replayAllowed = step === levels.length;
+  const current = step === 3 ? 'compatibility' : step === 4 ? 'likely' : step === 5 ? 'draw' : 'play';
+  const screen = panel === 'play' ? current : panel;
+  const gameProps = { player, partner, busy, play, replayAllowed,
+    onClose: panel === 'play' ? undefined : () => open('play') };
+  const title = !me.prepared ? 'Siapkan kenangan' : !me.sealed ? 'Siapkan kado' :
+    level === 1 ? 'Seberapa kenal?' : levels[Math.min(step,levels.length-1)];
   const nav = [
-    ['play', 'Main', Sparkles], ['prepare', 'Kenangan', Mail], ['gift', 'Kado', Gift], ['map', 'Peta', Map],
+    ['play', 'Main', Sparkles], ['map', 'Peta', Map],
   ] as const;
   return <div className="adventure">
     <section className="journey-banner">
       <div>
         <small><Heart size={14} fill="currentColor" /> Marcelino &amp; Mentari</small>
         <h1>Petualangan <em>Natal</em></h1>
-        <div className="medal-count"><Award size={17} />{level} dari 10 medali terkumpul</div>
+        <div className="medal-count"><Award size={17} />{step} dari {levels.length} medali terkumpul</div>
       </div>
       <div className="journey-stats">
         <LoveMeter love={state.love} />
         {([[displayName(player), me], [displayName(partner), other]] as const).map(([name, person]) => {
           return <div key={name} className="player-stat">
-            <p><strong>{name}</strong> <span>{person.points} ♥ · {person.level * 10}%</span></p>
-            <progress max={10} value={person.level} aria-label={'Progres ' + name} />
+            <p><strong>{name}</strong> <span>{person.points} ♥ · {Math.round(100 * person.completed / levels.length)}%</span></p>
+            <progress max={levels.length} value={person.completed} aria-label={'Progres ' + name} />
           </div>;
         })}
       </div>
@@ -186,7 +192,7 @@ export function AdventureBoard({ player, partner, celebrate, children }: {
     <div className="board-layout">
       <aside className="journey-panel map-aside">
         <h2>Peta Natal</h2>
-        <Trail level={level} />
+        <Trail level={step} />
       </aside>
       <section className="journey-panel game-panel" ref={stage}>
         <nav aria-label="Petualangan">
@@ -194,15 +200,11 @@ export function AdventureBoard({ player, partner, celebrate, children }: {
             <Icon size={17} /> {label}
           </button>)}
         </nav>
-        {panel === 'play' && <div className="couple-extras">
-          <CompatibilityLink progress={state.compatibility} onOpen={() => open('compatibility')} />
-          <LikelyLink game={state.likely[0]} player={player} onOpen={() => open('likely')} />
-          <DrawingLink drawings={state.drawings} player={player} onOpen={() => open('draw')} />
+        {panel === 'play' && <div className="flow-header">
+          <small className="eyebrow">{replayAllowed ? 'Selesai' : 'Tahap ' + (step+1) + ' dari ' + levels.length}</small>
+          {current === 'play' && <h2>{title}</h2>}
+          {step === 2 && <p>{!me.prepared ? '1 · Kenangan' : !me.sealed ? '2 · Kado' : '3 · Kuis pasangan'}</p>}
         </div>}
-        {panel === 'draw' && <DrawMyLove drawings={state.drawings} player={player} partner={partner}
-          play={play} busy={busy} onClose={() => open('play')} />}
-        {panel === 'likely' && <MostLikely games={state.likely} player={player} partner={partner}
-          busy={busy} play={play} onClose={() => open('play')} />}
         {notice && <p className="notice" role="status"><Bell size={16} />{notice}</p>}
         {(error || offline) && <p role="alert" className="notice error">{error || offline}</p>}
         {other.pending && <div className="confirm-box">
@@ -210,45 +212,38 @@ export function AdventureBoard({ player, partner, celebrate, children }: {
           <ol>{other.spins.map(i => <li key={i}>{tasks[i]}</li>)}</ol>
           <button className="game-primary" disabled={busy} onClick={() => void play('confirm')}>Ya, ketiganya selesai</button>
         </div>}
-        {panel === 'compatibility' && <Compatibility player={player} partner={partner} progress={state.compatibility}
-          busy={busy} play={play} onClose={() => open('play')} />}
-        <div hidden={panel !== 'prepare'}>
-          {me.prepared ? <p>Foto dan pertanyaanmu sudah terkirim ke {displayName(partner)}.</p> :
-            <AdventureSetup player={player} partner={partner} play={play} busy={busy} />}
-        </div>
-        <div hidden={panel !== 'gift'} className="workshop-panel">
-          {me.sealed ? <p>Kado untuk {displayName(partner)} sudah disegel. Petunjuknya muncul otomatis di tahap tebak kado.</p> :
-            <CreatePackageForm from={player} to={partner} onSeal={gift => play('seal', { gift })} />}
-        </div>
+        {screen === 'compatibility' && <Compatibility {...gameProps} progress={state.compatibility} />}
+        {screen === 'likely' && <MostLikely {...gameProps} games={state.likely} />}
+        {screen === 'draw' && <DrawMyLove {...gameProps} drawings={state.drawings} />}
         {panel === 'map' && <>
-          <h2><Award size={23} /> {level} dari 10 medali</h2>
+          <h2><Award size={23} /> {step} dari {levels.length} medali</h2>
           <p>Setiap tahap memberi 100 poin cinta. Jawaban benar dan tebakan cepat menambah bonus.</p>
-          <p>Love Meter menghitung jawaban pertama kalian yang cocok dengan kunci pasangan di kuis pengenalan dan foto. Mengulang kuis tetap bisa membuka tahap berikutnya.</p>
-          <div className="compact-map"><Trail level={level} /></div>
+          <p>Love Meter menghitung jawaban pertama kalian di kuis pengenalan dan foto.</p>
+          <div className="compact-map"><Trail level={step} /></div>
           {level >= 7 && <Tree {...props} />}
-          {level === 10 && <button className="game-secondary" onClick={() => open('archive')}>Buka kode paket lama</button>}
+          <button className="game-primary" onClick={() => open('play')}>Kembali ke {title} <ChevronRight size={17}/></button>
+          {replayAllowed && <button className="game-secondary" onClick={() => open('archive')}>Buka kode paket lama</button>}
         </>}
-        {panel === 'archive' && level === 10 && children}
-        <div hidden={panel !== 'play'}>
-          <div className="stage-content" key={level}>
-            <small className="eyebrow">Tahap {Math.min(level + 1, 10)} dari 10</small>
-            <h2>{levels[Math.min(level, 9)]}</h2>
-            {!me.prepared ? <>
-              <div className="memory-invite">
-                <div className="postcard" aria-hidden="true"><Camera size={27} /><Heart size={18} fill="currentColor" /></div>
-                <div><strong>Kenangan untuk {displayName(partner)}</strong>
-                <p>Pilih jawabanmu, tambahkan satu foto, lalu selipkan pesan untuknya.</p></div>
+        {panel === 'archive' && replayAllowed && children}
+        <div hidden={panel !== 'play' || current !== 'play'}>
+          {current === 'play' && <div className="stage-content" key={level}>
+            {!me.prepared ? <AdventureSetup player={player} partner={partner} play={play} busy={busy} />
+              : !me.sealed ? <div className="workshop-panel">
+                <CreatePackageForm from={player} to={partner} onSeal={gift => play('seal', { gift })} />
               </div>
-              <button className="game-primary" onClick={() => open('prepare')}>Siapkan kenangan <ChevronRight size={16} /></button>
-            </> : !other.prepared ? <p>Menunggu kenangan dari {displayName(partner)}. Sambil menunggu, kamu bisa menyiapkan kado.</p>
+              : !other.prepared ? <p role="status">Kenangan dan kadomu sudah tersimpan. Kuis muncul otomatis saat {displayName(partner)} mengirim kenangan.</p>
               : level >= 9 ? <AdventureFinale state={state} player={player} partner={partner} photo={photo} />
-              : level === 8 && !me.sealed ? <p>Segel kadomu dulu untuk mulai menebak kado dari {displayName(partner)}.</p>
               : <AdventureGames key={level} {...props} />}
-            {!me.sealed && me.prepared && <button className="game-secondary" onClick={() => open('gift')}>
-              <Gift size={17} /> Siapkan kado untuk {displayName(partner)}
-            </button>}
-          </div>
+          </div>}
         </div>
+        {(panel === 'map' || (panel === 'play' && replayAllowed)) && step >= 4 && <>
+          <h3>{replayAllowed ? 'Kenangan & main lagi' : 'Hasil kalian'}</h3>
+          <div className="couple-extras">
+            <CompatibilityLink progress={state.compatibility} onOpen={() => open('compatibility')} />
+            {step >= 5 && <LikelyLink game={state.likely[0]} player={player} onOpen={() => open('likely')} />}
+            {step >= 6 && <DrawingLink drawings={state.drawings} player={player} onOpen={() => open('draw')} />}
+          </div>
+        </>}
       </section>
     </div>
   </div>;

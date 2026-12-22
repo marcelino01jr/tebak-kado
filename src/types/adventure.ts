@@ -2,13 +2,15 @@ import type { CompatibilityRound } from './compatibility';
 import type { GiftPackage } from './gift';
 
 export const levels = [
-  'Kuis pembuka', 'Seberapa kenal?', 'Puzzle foto', 'Susun kata cinta',
+  'Masuk', 'Kuis pembuka', 'Kenangan & kado', 'Love Compatibility',
+  'Who’s Most Likely', 'Draw My Love', 'Puzzle foto', 'Susun kata cinta',
   'Kartu kembar', 'Tebak kenangan', 'Roda tantangan', 'Pohon kita',
   'Tebak kado', 'Surat Natal',
 ];
 
 export const medals = [
-  'Kunci hati', 'Saling mengenal', 'Potret kita', 'Penyair cinta', 'Ingat selalu',
+  'Kunci hati', 'Saling mengenal', 'Penjaga rahasia', 'Sehati',
+  'Satu pikiran', 'Pelukis cinta', 'Potret kita', 'Penyair cinta', 'Ingat selalu',
   'Penjaga kenangan', 'Pemberani', 'Bintang Natal', 'Detektif kado', 'Natal berdua',
 ];
 
@@ -33,6 +35,7 @@ export interface Memories {
 }
 
 export interface Progress {
+  completed: number;
   level: number;
   points: number;
   prepared: boolean;

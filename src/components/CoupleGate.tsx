@@ -148,7 +148,7 @@ export function CoupleGate() {
           setPage('quiz');
         }
       } else if (!silent) {
-        if (readDraft('editing-' + next.player, false)) {
+        if (!next.own || readDraft('editing-' + next.player, false)) {
           setRound(readDraft('opening-' + next.player, draftRound(next.own)));
           setPage('edit');
         } else setPage(next.unlocked ? 'gift' : 'quiz');
@@ -195,7 +195,7 @@ export function CoupleGate() {
     };
   }, [state?.token, page]);
 
-  const showGift = state?.unlocked && page === 'gift';
+  const showGift = state?.unlocked && state.own && page === 'gift';
   useEffect(() => {
     if (!showGift) void christmasAudio.pause();
     window.scrollTo(0, 0);
@@ -267,6 +267,7 @@ export function CoupleGate() {
               void request('login', credentials.current);
             }}>
               <div className="login-heading"><Snowflake size={24} /><h2>Pilih namamu</h2></div>
+              <small className="save-note">Tahap 1 dari 14 · Masuk</small>
               <div className="player-choice">
                 {['Marcel', 'Mentari'].map(name => (
                   <label key={name}>
@@ -290,6 +291,7 @@ export function CoupleGate() {
                 <strong>Halo, {displayName(state.player)}!</strong>
                 <button disabled={busy} onClick={() => void request('logout')}>Keluar</button>
               </div>
+              <small className="save-note">Tahap 2 dari 14 · Kuis pembuka</small>
               {page === 'edit' ? (
                 <form key="edit" onSubmit={event => {
                   event.preventDefault();
@@ -299,7 +301,7 @@ export function CoupleGate() {
                 }}>
                   <small className="save-note">{saved ? 'Draf otomatis disimpan di tab ini' : 'Draf gagal disimpan. Jangan muat ulang dulu.'}</small>
                   <h2>Kuis untuk {displayName(state.partner)}</h2>
-                  <p>Setelah dikirim, {displayName(state.partner)} perlu menjawab kuis ini lagi.</p>
+                  <p>{state.own ? 'Setelah dikirim, ' + displayName(state.partner) + ' perlu menjawab kuis ini lagi.' : 'Pilih satu jawaban benar untuk tiap soal, lalu kirim ke pasanganmu.'}</p>
                   <RoundEditor round={round} update={next => {
                     setRound(next);
                     setSaved(saveDraft('opening-' + state.player, next));
@@ -309,16 +311,16 @@ export function CoupleGate() {
                 </form>
               ) : (
                 <div className="quiz-content">
-                  {state.unlocked ? (
+                  {state.unlocked && state.own ? (
                     <>
                       <div className="quiz-victory animate-clue-pop">
                         <Star size={28} fill="currentColor" />
                         <h2>{state.score === 3 ? 'Tiga dari tiga!' : 'Kuis berhasil!'}</h2>
                         <p>{state.score ? `${state.score} jawaban benar. ` : ''}Waktunya memulai petualangan dengan {displayName(state.partner)}.</p>
                       </div>
-                      <button className="couple-primary" onClick={() => setPage('gift')}><Gift size={18} /> Mulai petualangan</button>
+                      <button className="couple-primary" onClick={() => setPage('gift')}><Gift size={18} /> Mulai Petualangan</button>
                     </>
-                  ) : state.questions ? (
+                  ) : state.questions && state.own ? (
                     <QuizRound key={state.revision} questions={state.questions} partner={state.partner} busy={busy}
                       onCheck={answers => void request('answer', { answers, revision: state.revision })} />
                   ) : (

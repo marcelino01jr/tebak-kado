@@ -3,10 +3,11 @@ import test from 'node:test';
 import { advance, newJourney, viewJourney } from '../server/adventure.ts';
 
 
-function game() {
+function game(afterFinale = false) {
   const state = newJourney();
+  if (afterFinale) for (const p of Object.values(state.players)) p.level = 9;
   const partner = name => name === 'Marcel' ? 'Mentari' : 'Marcel';
-  const play = (name, action, data) => advance(state, name, partner(name), action, data, () => false);
+  const play = (name, action, data) => advance(state, name, partner(name), action, data, gift => gift?.a === "Hoodie");
   const view = name => viewJourney(state, name, partner(name), 1);
   return { state, play, view };
 }
@@ -16,6 +17,7 @@ test('Love Meter uses first submissions and is shared by both accounts', () => {
   const quiz = [1,2,3].map(n => ({ question: 'Q' + n + '\nA\nB\nC', answer: 'A' }));
   for (const name of ['Marcel', 'Mentari']) {
     play(name, 'prepare', { quiz, memories: quiz, phrase: 'Natal pertama kita di sini', note: 'Natal' });
+    play(name, 'seal', { gift: { a:'Hoodie' } });
   }
   assert.deepEqual(view('Marcel').love, { matches: 0, total: 0 });
   play('Marcel', 'quiz', { answers: ['B','B','B'] });
@@ -29,6 +31,10 @@ test('Gifts open immediately after both correct guesses, even on formerly schedu
   const { state, play, view } = game();
   for (const player of Object.values(state.players)) {
     player.level = 8;
+    player.setup = {};
+    player.compatibility = [[0],[0],[0]];
+    state.likely = [{finishedAt:1,votes:{Marcel:[],Mentari:[]}}];
+    state.drawings = Array.from({length:6},() => ({score:10}));
     player.gift = { a: 'Hoodie', alt: [], c: ['A','B','C'] };
   }
   play('Marcel', 'guess', { guess: 'Hoodie' });
@@ -40,7 +46,7 @@ test('Gifts open immediately after both correct guesses, even on formerly schedu
 });
 
 test('Compatibility is private until both lock a round and leaves progress unchanged', () => {
-  const { state, play, view } = game();
+  const { state, play, view } = game(true);
   const initial = view('Marcel');
   const submit = (name, round, answers) => play(name, 'compatibility', { round, answers });
   submit('Marcel', 0, [0, 1, 2]);
@@ -77,7 +83,7 @@ test('Compatibility rejects skipped rounds and malformed answers, works after th
 });
 
 test('Likely hides unmatched votes, locks choices, and awards both players only once', () => {
-  const {play, view} = game();
+  const {play, view} = game(true);
   const a = 'Marcel', b = 'Mentari';
   assert.deepEqual(view(a).likely, []);
   assert.throws(() => play(a,'likely-start',{mode:'constructor'}));
@@ -109,7 +115,7 @@ test('Likely hides unmatched votes, locks choices, and awards both players only 
 });
 
 test('Draw My Love keeps prompts private, validates ink, rotates roles and scores once', () => {
-  const {play, view} = game();
+  const {play, view} = game(true);
   let artist = 'Marcel', guesser = 'Mentari';
   let id;
   const lines = [[0,4,0,0,480,320],[1,10,100,100]];
@@ -154,5 +160,72 @@ test('Draw My Love keeps prompts private, validates ink, rotates roles and score
   assert.equal(words.size,6);
   play(artist,'draw-start',{id});
   assert.equal(view(artist).drawings.length,1);
-  assert.equal(view(artist).me.level,1);
+  assert.equal(view(artist).me.completed,14);
+  assert.equal(view(artist).me.level,10);
+});
+
+test('Guided adventure enforces the full sequence for two players through joint reveal', () => {
+  const {state, play, view} = game();
+  const names = ['Marcel','Mentari'];
+  const quiz = [1,2,3].map(n => ({question:'Q'+n+'\nA\nB\nC',answer:'A'}));
+  const phrase = 'Natal pertama kita di sini';
+  const stage = n => names.forEach(name => assert.equal(view(name).me.completed,n));
+  stage(2);
+  for (const name of names) {
+    assert.throws(() => play(name,'compatibility',{round:0,answers:[0,1,2]}));
+    assert.throws(() => play(name,'seal',{gift:{a:'Hoodie'}}));
+    play(name,'prepare',{quiz,memories:quiz,phrase,note:'Natal'});
+    play(name,'seal',{gift:{a:'Hoodie',alt:[],c:['a','b','c']}});
+  }
+  for (const name of names) play(name,'quiz',{answers:['A','A','A']});
+  stage(3);
+  assert.throws(() => play(names[0],'swap',{first:0,second:1}));
+  assert.throws(() => play(names[0],'likely-start',{mode:'mix'}));
+  for (const name of names) for(let round=0;round<3;round++) play(name,'compatibility',{round,answers:[0,1,2]});
+  stage(4);
+  play(names[0],'likely-start',{mode:'mix'});
+  assert.throws(() => play(names[1],'draw-start',{}));
+  for (const name of names) for(let index=0;index<15;index++)
+    play(name,'likely-vote',{id:state.likely[0].id,index,choice:names[0]});
+  stage(5);
+  assert.throws(() => play(names[0],'likely-start',{mode:'mix'}));
+  let id;
+  for(let i=0;i<6;i++){
+    const artist = names[i%2];
+    play(artist,'draw-start',{id});
+    const d = view(artist).drawings.at(-1);
+    id = d.id;
+    play(artist,'draw-send',{id,lines:[[0,4,20,30]]});
+    play(names[1-i%2],'draw-guess',{id,guess:d.answer});
+  }
+  stage(6);
+  assert.throws(() => play(names[0],'draw-start',{id}));
+  for(const name of names){
+    const p = state.players[name];
+    for(let first=0;first<16;first++) if(p.tiles[first]!==first)
+      play(name,'swap',{first,second:p.tiles.indexOf(first)});
+    assert.equal(view(name).me.completed,7);
+    play(name,'words',{order:phrase.split(' ').map(w => p.words.indexOf(w))});
+    assert.equal(view(name).me.completed,8);
+    for(const value of new Set(p.deck)) for(const [index,v] of p.deck.entries())
+      if(v===value) play(name,'flip',{index});
+    assert.equal(view(name).me.completed,9);
+    play(name,'memories',{answers:['A','A','A']});
+    assert.equal(view(name).me.completed,10);
+    for(let i=0;i<3;i++) play(name,'spin',{});
+    play(name,'submit',{});
+    play(names.find(n=>n!==name),'confirm',{});
+    assert.equal(view(name).me.completed,11);
+    for(let slot=0;slot<7;slot++) play(name,'decorate',{slot});
+    assert.equal(view(name).me.completed,12);
+    play(name,'guess',{guess:'Hoodie'});
+    if(name===names[0]){
+      assert.equal(view(name).me.completed,13);
+      assert.equal(view(name).gift,undefined);
+    }
+  }
+  stage(14);
+  play(names[0],'likely-start',{mode:'mix'});
+  stage(14);
+  assert.equal(view(names[0]).gift.a,'Hoodie');
 });

@@ -9,7 +9,7 @@ import './draw.css';
 
 const colors = ['Biru malam', 'Merah beri', 'Hijau pinus', 'Jingga', 'Biru langit', 'Ungu'];
 const viewBox = '0 0 ' + paperWidth + ' ' + paperHeight;
-type Props = { drawings: Drawing[]; player: string; partner: string; busy: boolean; play: Play; onClose: () => void };
+type Props = { drawings: Drawing[]; player: string; partner: string; busy: boolean; play: Play; onClose?: () => void; replayAllowed?:boolean };
 
 export function DrawingLink({drawings, player, onOpen}: Pick<Props,'drawings'|'player'> & {onOpen:()=>void}) {
   const last = drawings.at(-1);
@@ -96,14 +96,14 @@ function Sketch({drawing, play, busy}: Pick<Props,'play'|'busy'> & {drawing: Dra
   </>;
 }
 
-export function DrawMyLove({drawings,player,partner,play,busy,onClose}:Props) {
+export function DrawMyLove({drawings,player,partner,play,busy,onClose,replayAllowed}:Props) {
   const last = drawings.at(-1);
   const mine = last?.artist === player;
   const name = displayName(partner);
   const finished = !!last?.score && drawings.length === drawingRounds;
   const points = drawings.reduce((sum,d) => sum + (d.score ?? 0),0);
   return <div className="draw">
-    <button className="compat-back" onClick={onClose}><ArrowLeft size={17}/> Kembali ke Main</button>
+    {onClose && <button className="compat-back" onClick={onClose}><ArrowLeft size={17}/> Kembali ke Main</button>}
     <div className="draw-card">
       <div className="draw-title"><span>✦ Draw My Love</span><b>♥ {points} poin</b></div>
       {!last ? <>
@@ -122,10 +122,10 @@ export function DrawMyLove({drawings,player,partner,play,busy,onClose}:Props) {
           <h2>{finished ? 'Galeri cinta kalian' : 'Benar! ' + last.answer + ' ♥'}</h2>
           <p role="status">{last.misses.length ? 'Akhirnya ketebak!' : 'Sekali tebak langsung pas!'} +{last.score} poin untuk masing-masing.</p>
           {!finished && <Picture drawing={last} />}
-          {mine ? <p>Giliran {name} memulai {finished ? 'permainan baru' : 'ronde berikutnya'}.</p> :
+          {finished && !replayAllowed ? null : mine ? <p>Giliran {name} memulai {finished ? 'permainan baru' : 'ronde berikutnya'}.</p> :
             <button className="game-primary" disabled={busy} onClick={() => play('draw-start',{id:last.id})}>
               {finished ? 'Main lagi' : 'Sekarang aku gambar'}</button>}
-          {finished && <small>Permainan baru akan mengganti galeri ini.</small>}
+          {finished && replayAllowed && <small>Permainan baru akan mengganti galeri ini.</small>}
         </> : !last.lines ? mine ? <>
           <h2>Gambar {last.answer}</h2>
           <small>Rahasia kita saja. Jangan tulis jawabannya, ya!</small>

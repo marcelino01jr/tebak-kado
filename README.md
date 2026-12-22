@@ -13,9 +13,9 @@ npm.cmd install
 npm.cmd run dev
 ```
 
-Buka `http://localhost:3000`. Untuk kuis pembuka, pilih satu jawaban benar per soal atau tekan **Ubah** untuk menyesuaikan. Setelah kuis pembuka, pilih **Kenangan** untuk menyiapkan tiga soal pilihan ganda tentang dirimu, satu foto persegi untuk puzzle, tiga soal pilihan ganda tentang foto, pesan, dan kalimat acak. Soal, pesan dan kalimat sudah terisi. Cukup pilih jawaban dan unggah foto. Di **Kado**, tulis nama kado dan minimal tiga petunjuk. Surat bersifat opsional. Harga dan varian opsional. Kedua kiriman otomatis diterima oleh pasangan di tahap yang sesuai. Periksa isinya sebelum mengirim karena kiriman terkunci sepanjang perjalanan ini.
+Buka `http://localhost:3000`. Untuk kuis pembuka, pilih satu jawaban benar per soal atau tekan **Ubah** untuk menyesuaikan. Setelah kuis pembuka, tekan **Mulai Petualangan** sekali untuk menyiapkan tiga soal pilihan ganda tentang dirimu, satu foto persegi untuk puzzle, tiga soal pilihan ganda tentang foto, pesan, dan kalimat acak. Soal, pesan dan kalimat sudah terisi. Cukup pilih jawaban dan unggah foto. Selanjutnya, tulis nama kado dan minimal tiga petunjuk. Surat bersifat opsional. Harga dan varian opsional. Kedua kiriman otomatis diterima oleh pasangan di tahap yang sesuai. Periksa isinya sebelum mengirim karena kiriman terkunci sepanjang perjalanan ini.
 
-**Love Compatibility** ada di tab **Main** setelah kuis pembuka. Pilih tiga jawaban tiap ronde dan kunci pilihanmu. Kalian bisa lanjut ke ronde berikutnya tanpa saling menunggu. Hasil per ronde terbuka setelah kedua pemain mengirim jawaban. Skor menampilkan persentase pilihan yang sama dari semua ronde yang sudah terbuka. Draf tersimpan di tab masing-masing. Jawaban yang dikunci disimpan dalam data petualangan yang sama, tanpa migrasi tambahan. Permainan ini opsional dan tidak mengubah medali, Love Meter atau syarat buka kado.
+**Love Compatibility** terbuka setelah persiapan kenangan, kado dan kuis pengenalan. Pilih tiga jawaban tiap ronde dan kunci pilihanmu. Kalian bisa lanjut ke ronde berikutnya tanpa saling menunggu. Hasil per ronde terbuka setelah kedua pemain mengirim jawaban. Skor menampilkan persentase pilihan yang sama dari semua ronde yang sudah terbuka. Draf tersimpan di tab masing-masing. Jawaban yang dikunci disimpan dalam data petualangan yang sama, tanpa migrasi tambahan. Setelah tiga ronde selesai untuk kedua pemain, Who’s Most Likely muncul otomatis. Lihat kembali hasil dari Peta.
 
 **Love Meter** menghitung persentase jawaban yang cocok dengan kunci pasangan dari percobaan pertama di kuis pengenalan dan foto. Ada maksimal 12 jawaban dari dua pemain. Untuk babak lama yang belum mencatat percobaan pertama, permainan memakai skor yang tersimpan.
 
@@ -82,12 +82,12 @@ npm start
 
 ### Who’s Most Likely
 
-Buka Main → Who’s Most Likely dan pilih tema untuk memulai 15 kartu bersama. Ketuk satu nama per kartu. Pilihan terkunci otomatis dan baru terlihat oleh pasangan setelah keduanya memilih. Kalian bisa main di waktu berbeda selama masing-masing terhubung ke server. Setiap jawaban yang sama memberi masing-masing 10 Love Points tanpa mengubah tahap utama.
+Pada tahap 5, pilih tema untuk memulai 15 kartu bersama. Ketuk satu nama per kartu. Pilihan terkunci otomatis dan baru terlihat oleh pasangan setelah keduanya memilih. Kalian bisa main di waktu berbeda selama masing-masing terhubung ke server. Setiap jawaban yang sama memberi masing-masing 10 Love Points. Main ulang tersedia setelah kado terbuka.
 
 Setelah selesai, pilih Simpan gambar untuk mengunduh ringkasan PNG. Saat ronde baru dimulai, server menyimpan 10 ronde sebelumnya di data perjalanan yang sama. Tidak perlu migrasi tambahan.
 
 ### Draw My Love
 
-Buka Main → Draw My Love. Pemain yang memulai mendapat kata rahasia. Gambar dengan jari atau mouse, lalu tekan Kirim gambar. Draf disimpan di tab browser yang sama. Pasangan bisa menebak nanti dengan memilih satu dari empat jawaban. Setiap jawaban benar memberi kedua pemain 30, 20, 10, atau 5 poin sesuai jumlah percobaan.
+Draw My Love terbuka di tahap 6 setelah 15 kartu selesai untuk kedua pemain. Pemain yang memulai mendapat kata rahasia. Gambar dengan jari atau mouse, lalu tekan Kirim gambar. Draf disimpan di tab browser yang sama. Pasangan bisa menebak nanti dengan memilih satu dari empat jawaban. Setiap jawaban benar memberi kedua pemain 30, 20, 10, atau 5 poin sesuai jumlah percobaan.
 
-Setelah benar, penebak memulai ronde selanjutnya sebagai penggambar. Galeri berisi enam ronde terakhir dalam satu permainan dan diganti saat permainan baru dimulai. Data tersimpan bersama progres petualangan tanpa migrasi baru.
+Setelah benar, penebak memulai ronde selanjutnya sebagai penggambar. Ronde keenam membuka puzzle foto, dilanjutkan susun kata, kartu kembar, tebak kenangan, roda tantangan, pohon, tebak kado dan surat bersama. Galeri berisi enam ronde terakhir dalam satu permainan dan diganti saat permainan baru dimulai. Data tersimpan bersama progres petualangan tanpa migrasi baru.

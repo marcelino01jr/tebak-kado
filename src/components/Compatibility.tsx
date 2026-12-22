@@ -39,7 +39,7 @@ interface Props {
   progress: CompatibilityRound[];
   busy: boolean;
   play: Play;
-  onClose: () => void;
+  onClose?: () => void;
 }
 
 function RoundForm({ player, index, play, busy }: Pick<Props, 'player' | 'play' | 'busy'> & { index: number }) {
@@ -85,7 +85,7 @@ export function Compatibility({ player, partner, progress, busy, play, onClose }
     requestAnimationFrame(showHeading);
   };
   return <section className="compat" aria-labelledby="compat-title">
-    <button className="compat-back" onClick={onClose}><ArrowLeft size={16} /> Kembali ke permainan</button>
+    {onClose && <button className="compat-back" onClick={onClose}><ArrowLeft size={16} /> Kembali ke permainan</button>}
     <div className="compat-heading">
       <div><small>{displayName(player)} &amp; {displayName(partner)}</small><h2 id="compat-title">Love Compatibility</h2>
         <p>{total ? matches + ' dari ' + total + ' pilihan sama' + (complete ? ' · Hasil akhir' : ' · Sementara') : 'Jawab sendiri, buka hasilnya berdua.'}</p>
@@ -125,6 +125,6 @@ export function Compatibility({ player, partner, progress, busy, play, onClose }
     </>}
     {sent && next >= 0 && <button className="game-primary" disabled={busy} onClick={() => move(next)}>
       Lanjut ke {rounds[next].name} <ChevronRight size={16} /></button>}
-    {sent && next < 0 && <button className="game-secondary" onClick={onClose}>Kembali ke petualangan</button>}
+    {onClose && sent && next < 0 && <button className="game-secondary" onClick={onClose}>Kembali ke petualangan</button>}
   </section>;
 }

@@ -13,7 +13,7 @@ export function LikelyLink({game, player, onOpen}: {game?: LikelyView; player:st
   return <button className="compat-link likely-link" onClick={onOpen}>
     <span className="compat-icon"><PartyPopper /></span>
     <span><strong>Who’s Most Likely</strong><small>{!game ? 'Siapa yang paling…? Yuk, pilih!' :
-      game.finishedAt ? 'Lihat hasil · Main lagi' : 'Kamu ' + game.votes[player].length + '/' + roundSize + ' · ' + game.partnerCount + ' dari pasangan'}</small></span>
+      game.finishedAt ? 'Lihat hasil kalian' : 'Kamu ' + game.votes[player].length + '/' + roundSize + ' · ' + game.partnerCount + ' dari pasangan'}</small></span>
     <ChevronRight />
   </button>;
 }
@@ -52,7 +52,7 @@ function download(game: LikelyView) {
   link.click();
 }
 
-type Props = {games: LikelyView[]; player:string; partner:string; busy:boolean; play:Play; onClose:()=>void};
+type Props = {games: LikelyView[]; player:string; partner:string; busy:boolean; play:Play; onClose?:()=>void; replayAllowed?:boolean};
 
 export function MostLikely(props:Props) {
   const { games, busy, play, onClose } = props;
@@ -61,7 +61,7 @@ export function MostLikely(props:Props) {
   const [choosing, choose] = useState(false);
   const menu = !game || (choosing && games[0].finishedAt);
   return <div className="likely">
-    <button className="compat-back" onClick={onClose}><ArrowLeft size={17}/> Kembali ke Main</button>
+    {onClose && <button className="compat-back" onClick={onClose}><ArrowLeft size={17}/> Kembali ke Main</button>}
     {menu ? <div className="wl-card">
       <span className="wl-label">✦ &nbsp; Marcelino ♥ Mentari &nbsp; ✦</span>
       <h2>Who’s Most Likely</h2>
@@ -85,7 +85,7 @@ export function MostLikely(props:Props) {
   </div>;
 }
 
-function Round({game, games, player, partner, play, busy, replay}: Props & {game:LikelyView; replay:()=>void}) {
+function Round({game, games, player, partner, play, busy, replay, replayAllowed}: Props & {game:LikelyView; replay:()=>void}) {
   const {votes, id, mode, reactions: reacts} = game;
   const mine = votes[player], theirs = votes[partner], total = game.cards.length;
   const [index, go] = useState(mine.length);
@@ -95,7 +95,7 @@ function Round({game, games, player, partner, play, busy, replay}: Props & {game
   const done = !!game.finishedAt;
   const paired = theirs.length;
   return <>
-    <div className="wl-stats"><b>{icons[mode]} {modes[mode]}</b><span>♥ +{score * 10} poin</span></div>
+    <div className="wl-stats"><b>Who’s Most Likely · {icons[mode]} {modes[mode]}</b><span>♥ +{score * 10} poin</span></div>
     <progress value={mine.length} max={total} aria-label="Jawabanmu"/>
     <small aria-live="polite">Kamu {mine.length}/{total} · {displayName(partner)} {game.partnerCount}/{total} · {paired} terbuka</small>
     <div className="wl-card" key={index}>
@@ -105,7 +105,7 @@ function Round({game, games, player, partner, play, busy, replay}: Props & {game
         <p>{score >= 10 ? 'Beda layar, satu pikiran. Kalian pakai telepati, ya?' : 'Beda pilihan, tetap sayang. Saatnya adu argumen sambil pelukan!'}</p>
         <div className="game-actions">
           <button className="game-secondary" onClick={() => download(game)}><Download size={17}/> Simpan gambar</button>
-          {games[0].finishedAt && <button className="game-primary" onClick={replay}>Main lagi</button>}
+          {replayAllowed && games[0].finishedAt && <button className="game-primary" onClick={replay}>Main lagi</button>}
         </div>
       </> : <>
         <h2>Giliran {displayName(partner)} 🎄</h2>

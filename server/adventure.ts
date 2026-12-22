@@ -98,12 +98,25 @@ function grade(items: Question[], answers: unknown) {
   ).length;
 }
 
-function progress(player: Player, revealed: boolean): Progress {
+// Keep the stored puzzle levels stable, including journeys started before the guided flow.
+function completedSteps(state: Journey, player: Player, other: Player) {
+  if (player.level >= 9 && other.level >= 9) return 14;
+  if (!player.setup || !player.gift || player.level === 1) return 2;
+  // A previously unlocked finale must never be taken away.
+  if (player.level < 9 && other.level < 9) {
+    if ([player, other].some(p => p.compatibility?.length !== rounds.length)) return 3;
+    if (!state.likely?.some(game => game.finishedAt)) return 4;
+    if (state.drawings?.length !== drawingRounds || !state.drawings.at(-1)?.score) return 5;
+  }
+  return player.level + 4;
+}
+
+function progress(player: Player, revealed: boolean, completed: number): Progress {
   const level = revealed ? 10 : player.level;
   return {
-    level, prepared: !!player.setup, sealed: !!player.gift, pending: player.pending,
+    completed, level, prepared: !!player.setup, sealed: !!player.gift, pending: player.pending,
     decorations: player.decorations, spins: player.spins,
-    points: (player.drawingPoints ?? 0) + (player.likelyPoints ?? 0) + level * 100 + (player.quizScore ?? 0) * 5 + (player.memoryScore ?? 0) * 10
+    points: (player.drawingPoints ?? 0) + (player.likelyPoints ?? 0) + completed * 100 + (player.quizScore ?? 0) * 5 + (player.memoryScore ?? 0) * 10
       + (level >= 9 ? Math.max(5, 50 - player.misses * 5) : 0),
   };
 }
@@ -121,7 +134,8 @@ export function viewJourney(state: Journey, player: string, partner: string, ver
   const now = Date.now();
   const revealed = me.level >= 9 && other.level >= 9;
   const view: Adventure = {
-    me: progress(me, revealed), other: progress(other, revealed), version, revision: me.revision, now,
+    me: progress(me, revealed, completedSteps(state, me, other)),
+    other: progress(other, revealed, completedSteps(state, other, me)), version, revision: me.revision, now,
     drawings: (state.drawings ?? []).map(({answer, options, ...drawing}) => ({
       ...drawing,
       ...(drawing.artist === player || drawing.score ? { answer } : {}),
@@ -146,7 +160,7 @@ export function viewJourney(state: Journey, player: string, partner: string, ver
     quizScore: me.quizScore, memoryScore: me.memoryScore,
   };
   if (me.level === 1) view.questions = other.setup?.quiz.slice(0, 3).map(item => item.question);
-  if (me.level === 2) view.tiles = me.tiles;
+  if (me.level === 2 && view.me.completed === 6) view.tiles = me.tiles;
   if (me.level >= 3) view.note = other.setup?.note;
   if (me.level === 3) view.words = me.words;
   if (me.level === 4) {
@@ -168,6 +182,15 @@ export function advance(state: Journey, player: string, partner: string, action:
   const me = state.players[player];
   const other = state.players[partner];
   const setup = other.setup;
+  const completed = completedSteps(state, me, other);
+  if (completed < 14 && action !== 'confirm' && action !== 'likely-react') {
+    const allowed = [
+      [], [], ['prepare', 'seal', 'quiz'], ['compatibility'], ['likely-start', 'likely-vote'],
+      ['draw-start', 'draw-send', 'draw-guess'], ['swap'], ['words'], ['flip'], ['memories'],
+      ['spin', 'submit'], ['decorate'], ['guess'], [],
+    ][completed];
+    requireMove(allowed?.includes(action), 'Selesaikan tahap yang sedang terbuka dulu.');
+  }
   me.revision++;
   switch (action) {
     case 'draw-start': {
@@ -260,16 +283,16 @@ export function advance(state: Journey, player: string, partner: string, action:
       return 'Kenanganmu sudah siap dimainkan oleh ' + displayName(partner) + '.';
     }
     case 'seal':
-      requireMove(!me.gift && validGift(data.gift), 'Periksa isi kado atau cek apakah sudah dikirim.');
+      requireMove(me.setup && !me.gift && validGift(data.gift), 'Periksa isi kado atau cek apakah sudah dikirim.');
       me.gift = { ...data.gift, f: player, t: partner };
       return 'Kado sudah disegel untuk ' + displayName(partner) + '.';
     case 'quiz':
-      requireMove(me.level === 1 && me.setup && setup);
+      requireMove(me.level === 1 && me.setup && me.gift && setup);
       me.quizScore = grade(setup.quiz.slice(0, 3), data.answers);
       me.firstQuiz ??= me.quizScore;
       if (me.quizScore < 2) return me.quizScore + ' dari 3 benar. Periksa lagi jawabanmu, ya.';
       me.level++;
-      return me.quizScore + ' dari 3 benar! Puzzle foto terbuka.';
+      return me.quizScore + ' dari 3 benar! Lanjut ke permainan berikutnya.';
     case 'swap': {
       const { first, second } = data;
       requireMove(me.level === 2 && typeof first === 'number' && typeof second === 'number'
