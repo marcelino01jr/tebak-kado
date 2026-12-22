@@ -1,3 +1,4 @@
+import { displayName } from '../utils/displayName';
 import { readDraft, saveDraft } from '../utils/drafts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -83,11 +84,11 @@ export function AdventureBoard({ player, partner, celebrate, children }: {
       requestAnimationFrame(() => stage.current?.scrollIntoView({ block: 'start' }));
     } else if (next.feedback) setNotice(next.feedback);
     else if (next.other.level > prev.other.level) {
-      setNotice(partner + ' menyelesaikan ' + levels[next.other.level - 1] + '!');
+      setNotice(displayName(partner) + ' menyelesaikan ' + levels[next.other.level - 1] + '!');
       christmasAudio.playClueChime();
-    } else if (next.other.prepared && !prev.other.prepared) setNotice('Kenangan dari ' + partner + ' sudah datang!');
-    else if (next.other.sealed && !prev.other.sealed) setNotice(partner + ' sudah menyegel kado.');
-    else if (next.other.pending && !prev.other.pending) setNotice(partner + ' meminta konfirmasi tantangan.');
+    } else if (next.other.prepared && !prev.other.prepared) setNotice('Kenangan dari ' + displayName(partner) + ' sudah datang!');
+    else if (next.other.sealed && !prev.other.sealed) setNotice(displayName(partner) + ' sudah menyegel kado.');
+    else if (next.other.pending && !prev.other.pending) setNotice(displayName(partner) + ' meminta konfirmasi tantangan.');
   }, [player, partner, celebrate]);
 
   const refresh = useCallback(async (signal?: AbortSignal) => {
@@ -166,13 +167,13 @@ export function AdventureBoard({ player, partner, celebrate, children }: {
   return <div className="adventure">
     <section className="journey-banner">
       <div>
-        <small><Heart size={14} fill="currentColor" /> Marcel &amp; Mentari</small>
+        <small><Heart size={14} fill="currentColor" /> Marcelino &amp; Mentari</small>
         <h1>Petualangan <em>Natal</em></h1>
         <div className="medal-count"><Award size={17} />{level} dari 10 medali terkumpul</div>
       </div>
       <div className="journey-stats">
         <LoveMeter love={state.love} />
-        {([[player, me], [partner, other]] as const).map(([name, person]) => {
+        {([[displayName(player), me], [displayName(partner), other]] as const).map(([name, person]) => {
           return <div key={name} className="player-stat">
             <p><strong>{name}</strong> <span>{person.points} ♥ · {person.level * 10}%</span></p>
             <progress max={10} value={person.level} aria-label={'Progres ' + name} />
@@ -200,18 +201,18 @@ export function AdventureBoard({ player, partner, celebrate, children }: {
         {notice && <p className="notice" role="status"><Bell size={16} />{notice}</p>}
         {(error || offline) && <p role="alert" className="notice error">{error || offline}</p>}
         {other.pending && <div className="confirm-box">
-          <strong>Konfirmasi tantangan {partner}</strong>
+          <strong>Konfirmasi tantangan {displayName(partner)}</strong>
           <ol>{other.spins.map(i => <li key={i}>{tasks[i]}</li>)}</ol>
           <button className="game-primary" disabled={busy} onClick={() => void play('confirm')}>Ya, ketiganya selesai</button>
         </div>}
         {panel === 'compatibility' && <Compatibility player={player} partner={partner} progress={state.compatibility}
           busy={busy} play={play} onClose={() => open('play')} />}
         <div hidden={panel !== 'prepare'}>
-          {me.prepared ? <p>Foto dan pertanyaanmu sudah terkirim ke {partner}.</p> :
+          {me.prepared ? <p>Foto dan pertanyaanmu sudah terkirim ke {displayName(partner)}.</p> :
             <AdventureSetup player={player} partner={partner} play={play} busy={busy} />}
         </div>
         <div hidden={panel !== 'gift'} className="workshop-panel">
-          {me.sealed ? <p>Kado untuk {partner} sudah disegel. Petunjuknya muncul otomatis di tahap tebak kado.</p> :
+          {me.sealed ? <p>Kado untuk {displayName(partner)} sudah disegel. Petunjuknya muncul otomatis di tahap tebak kado.</p> :
             <CreatePackageForm from={player} to={partner} onSeal={gift => play('seal', { gift })} />}
         </div>
         {panel === 'map' && <>
@@ -230,16 +231,16 @@ export function AdventureBoard({ player, partner, celebrate, children }: {
             {!me.prepared ? <>
               <div className="memory-invite">
                 <div className="postcard" aria-hidden="true"><Camera size={27} /><Heart size={18} fill="currentColor" /></div>
-                <div><strong>Kenangan untuk {partner}</strong>
+                <div><strong>Kenangan untuk {displayName(partner)}</strong>
                 <p>Pilih jawabanmu, tambahkan satu foto, lalu selipkan pesan untuknya.</p></div>
               </div>
               <button className="game-primary" onClick={() => open('prepare')}>Siapkan kenangan <ChevronRight size={16} /></button>
-            </> : !other.prepared ? <p>Menunggu kenangan dari {partner}. Sambil menunggu, kamu bisa menyiapkan kado.</p>
+            </> : !other.prepared ? <p>Menunggu kenangan dari {displayName(partner)}. Sambil menunggu, kamu bisa menyiapkan kado.</p>
               : level >= 9 ? <AdventureFinale state={state} player={player} partner={partner} photo={photo} />
-              : level === 8 && !me.sealed ? <p>Segel kadomu dulu untuk mulai menebak kado dari {partner}.</p>
+              : level === 8 && !me.sealed ? <p>Segel kadomu dulu untuk mulai menebak kado dari {displayName(partner)}.</p>
               : <AdventureGames key={level} {...props} />}
             {!me.sealed && me.prepared && <button className="game-secondary" onClick={() => open('gift')}>
-              <Gift size={17} /> Siapkan kado untuk {partner}
+              <Gift size={17} /> Siapkan kado untuk {displayName(partner)}
             </button>}
           </div>
         </div>

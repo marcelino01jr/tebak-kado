@@ -1,3 +1,4 @@
+import { displayName } from '../utils/displayName';
 import { useDraft } from '../utils/drafts';
 import { RoundEditor, draftRound, packRound } from './Choices';
 import { validRound } from '../utils/choices';
@@ -24,7 +25,7 @@ export function AdventureSetup({ player, partner, play, busy }: { player: string
   const [loading, setLoading] = useState(false);
   const [{ photo, step, quiz, memories, ...draft }, patch, autosave] = useDraft('prepare-' + player, {
     step: 0, photo: '', quiz: draftRound(null, 'personal'), memories: draftRound(null, 'photo'),
-    note: 'Jarak mungkin bikin kita jarang bertemu, tapi senyummu selalu terasa dekat. Selamat Natal, ' + partner + '!',
+    note: 'Jarak mungkin bikin kita jarang bertemu, tapi senyummu selalu terasa dekat. Selamat Natal, ' + displayName(partner) + '!',
     phrase: partner === 'Mentari' ? 'Natal paling hangat adalah saat bersamamu' : 'Sejauh apa pun aku selalu rindu kamu',
   });
   function field(key: keyof typeof draft, placeholder: string, limit: number) {
@@ -46,7 +47,7 @@ export function AdventureSetup({ player, partner, play, busy }: { player: string
     await play('prepare', { quiz: packRound(quiz), memories: packRound(memories), phrase: draft.phrase, note: draft.note, photo });
   }}>
     <small className="save-note">{autosave}</small>
-    <small className="eyebrow">Kenangan untuk {partner}</small>
+    <small className="eyebrow">Kenangan untuk {displayName(partner)}</small>
     <ol className="setup-steps" aria-label="Persiapan kenangan">
       {['Kuis', 'Foto', 'Surat'].map((name, i) => <li key={name} aria-current={i === step ? 'step' : undefined}
         className={i <= step ? 'reached' : ''}>{i < step ? '✓' : i + 1} · {name}</li>)}

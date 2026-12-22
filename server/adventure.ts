@@ -1,3 +1,4 @@
+import { displayName } from '../src/utils/displayName.ts';
 import { rounds } from '../src/types/compatibility.ts';
 import { validRound } from '../src/utils/choices.ts';
 import { cards, modes, reactions, roundSize, type LikelyGame, type Mode } from '../src/types/likely.ts';
@@ -202,12 +203,12 @@ export function advance(state: Journey, player: string, partner: string, action:
         note: clean(data.note, 300), phrase,
       };
       other.words = shuffled(words);
-      return 'Kenanganmu sudah siap dimainkan oleh ' + partner + '.';
+      return 'Kenanganmu sudah siap dimainkan oleh ' + displayName(partner) + '.';
     }
     case 'seal':
       requireMove(!me.gift && validGift(data.gift), 'Periksa isi kado atau cek apakah sudah dikirim.');
       me.gift = { ...data.gift, f: player, t: partner };
-      return 'Kado sudah disegel untuk ' + partner + '.';
+      return 'Kado sudah disegel untuk ' + displayName(partner) + '.';
     case 'quiz':
       requireMove(me.level === 1 && me.setup && setup);
       me.quizScore = grade(setup.quiz.slice(0, 3), data.answers);
@@ -264,13 +265,13 @@ export function advance(state: Journey, player: string, partner: string, action:
     case 'submit':
       requireMove(me.level === 6 && !me.pending && me.spins.length === 3);
       me.pending = true;
-      return 'Menunggu konfirmasi ' + partner + '.';
+      return 'Menunggu konfirmasi ' + displayName(partner) + '.';
     case 'confirm':
       requireMove(other.level === 6 && other.pending);
       other.revision++;
       other.pending = false;
       other.level++;
-      return 'Tantangan ' + partner + ' sudah kamu konfirmasi!';
+      return 'Tantangan ' + displayName(partner) + ' sudah kamu konfirmasi!';
     case 'decorate': {
       const slot = data.slot;
       requireMove(me.level === 7 && typeof slot === 'number' && ornaments[slot] && !me.decorations.includes(slot));

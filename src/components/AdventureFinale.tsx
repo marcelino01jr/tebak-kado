@@ -1,3 +1,4 @@
+import { displayName } from '../utils/displayName';
 import { useEffect, useState } from 'react';
 import { Award, Heart, Lock } from 'lucide-react';
 import type { Adventure } from '../types/adventure';
@@ -22,13 +23,13 @@ function downloadCertificate(state: Adventure) {
   }
   line('✦   ♥   ✦', '60px Georgia', 190, '#f2c993');
   line('S E R T I F I K A T   N A T A L', 'bold 34px Arial', 297);
-  line('Marcel & Mentari', 'italic 128px Georgia', 490, '#ffdfc3');
+  line('Marcelino & Mentari', 'italic 128px Georgia', 490, '#ffdfc3');
   line('Menuntaskan sepuluh tahap Petualangan Natal Berdua', '45px Georgia', 620);
   line((state.me.points + state.other.points) + ' poin cinta bersama', 'bold 40px Arial', 715);
   line(new Date(state.revealAt!).toLocaleDateString('id-ID', { dateStyle: 'long', timeZone: 'Asia/Jakarta' }),
     '36px Georgia', 845, '#f2c993');
   const link = document.createElement('a');
-  link.download = 'Natal-Marcel-Mentari.png';
+  link.download = 'Natal-Marcelino-Mentari.png';
   link.href = canvas.toDataURL();
   link.click();
 }
@@ -64,17 +65,17 @@ export function AdventureFinale({ state, player, partner, photo }: {
   const gift = state.gift;
   if (!gift) return <div className="gift-victory">
     <Lock size={26} />
-      <h2>Tebakanmu benar, {player}!</h2>
-      <p>Kita tunggu {partner} menyelesaikan tebakannya. Kado dan surat akan terbuka bersama.</p>
+      <h2>Tebakanmu benar, {displayName(player)}!</h2>
+      <p>Kita tunggu {displayName(partner)} menyelesaikan tebakannya. Kado dan surat akan terbuka bersama.</p>
   </div>;
   return <div className="finale">
     <div className="parcel" aria-hidden="true"><i /></div>
-    <h2>Selamat Natal, {player}!</h2>
-    {photo && <img className="memory-photo" src={photo} alt={'Kenangan dari ' + partner} />}
-    <h3><Heart fill="currentColor" size={18} /> Surat dari {partner}</h3>
+    <h2>Selamat Natal, {displayName(player)}!</h2>
+    {photo && <img className="memory-photo" src={photo} alt={'Kenangan dari ' + displayName(partner)} />}
+    <h3><Heart fill="currentColor" size={18} /> Surat dari {displayName(partner)}</h3>
     <Letter text={gift.m || 'Selamat Natal, sayang!'} />
     <div className="final-product">
-      <small>Kado pilihan {partner}</small>
+      <small>Kado pilihan {displayName(partner)}</small>
       <h3>{gift.a}</h3>
       <p>{[gift.p ? formatRupiah(gift.p) : '', gift.v].filter(Boolean).join(' · ')}</p>
     </div>

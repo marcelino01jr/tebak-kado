@@ -1,3 +1,4 @@
+import { displayName } from '../utils/displayName';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Copy, Gift, Heart, Lock, PackageOpen, Sparkles, Star, TreePine } from 'lucide-react';
 import { christmasAudio } from '../audio/christmasMusic';
@@ -63,8 +64,8 @@ export const GuessGiftGame: React.FC<GuessGiftGameProps> = ({
     startSession({
       id: '',
       resiNo: generateResiNo(seed),
-      sender: pkg.f,
-      recipient: pkg.t,
+      sender: displayName(pkg.f),
+      recipient: displayName(pkg.t),
       totalClues: pkg.c.length,
       clues: pkg.c.slice(0, 1),
       wrongCount: 0,

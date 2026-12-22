@@ -1,3 +1,4 @@
+import { displayName } from '../utils/displayName';
 import { useState } from 'react';
 import { ArrowLeft, ChevronRight, Download, PartyPopper } from 'lucide-react';
 import type { Play } from '../types/adventure';
@@ -39,14 +40,14 @@ function download(game: LikelyView) {
   const count = matches(game);
   line('✦   NATAL BERDUA   ✦',180,36,berry);
   line('Who’s Most Likely',315,94);
-  line('Marcel  ♥  Mentari',415,57,berry);
+  line('Marcelino  ♥  Mentari',415,57,berry);
   line(Math.round(count / game.cards.length * 100) + '%',690,202);
   line(count + ' dari ' + game.cards.length + ' pilihan kompak',795,49);
   line('+' + count * 10 + ' Love Points',885,46,berry);
   line(count >= 10 ? 'Beda layar, satu pikiran!' : 'Beda pilihan, tetap sayang!',1050,50);
   line(modes[game.mode] + '  •  ' + date(game),1190,36,berry);
   const link = document.createElement('a');
-  link.download = 'Marcel-Mentari.png';
+  link.download = 'Marcelino-Mentari.png';
   link.href = canvas.toDataURL();
   link.click();
 }
@@ -62,7 +63,7 @@ export function MostLikely(props:Props) {
   return <div className="likely">
     <button className="compat-back" onClick={onClose}><ArrowLeft size={17}/> Kembali ke Main</button>
     {menu ? <div className="wl-card">
-      <span className="wl-label">✦ &nbsp; Marcel ♥ Mentari &nbsp; ✦</span>
+      <span className="wl-label">✦ &nbsp; Marcelino ♥ Mentari &nbsp; ✦</span>
       <h2>Who’s Most Likely</h2>
       <p>Pilih tema untuk mulai. Ada {roundSize} kartu, tinggal ketuk satu nama. Jawaban terbuka kalau kalian berdua sudah memilih.</p>
       <div className="wl-modes">{(Object.keys(modes) as Mode[]).map(mode =>
@@ -96,7 +97,7 @@ function Round({game, games, player, partner, play, busy, replay}: Props & {game
   return <>
     <div className="wl-stats"><b>{icons[mode]} {modes[mode]}</b><span>♥ +{score * 10} poin</span></div>
     <progress value={mine.length} max={total} aria-label="Jawabanmu"/>
-    <small aria-live="polite">Kamu {mine.length}/{total} · {partner} {game.partnerCount}/{total} · {paired} terbuka</small>
+    <small aria-live="polite">Kamu {mine.length}/{total} · {displayName(partner)} {game.partnerCount}/{total} · {paired} terbuka</small>
     <div className="wl-card" key={index}>
       {index === total ? done ? <>
         <span className="wl-label">✦ Hasil kalian ✦</span>
@@ -107,22 +108,22 @@ function Round({game, games, player, partner, play, busy, replay}: Props & {game
           {games[0].finishedAt && <button className="game-primary" onClick={replay}>Main lagi</button>}
         </div>
       </> : <>
-        <h2>Giliran {partner} 🎄</h2>
+        <h2>Giliran {displayName(partner)} 🎄</h2>
         <p>Jawabanmu sudah tersimpan. Kamu boleh kembali nanti.</p>
       </> : <>
         <span className="wl-label">✦ Kartu {index+1} / {total} ✦</span>
         <h2>Siapa yang {card.text}?</h2>
         {!a ? <div className="wl-votes">{['Marcel','Mentari'].map(choice =>
           <button disabled={busy} key={choice} onClick={() => play('likely-vote',{id,index,choice})}>
-            <span>{choice === 'Marcel' ? '🌙' : '☀️'}</span>{choice}</button>)}</div>
-          : !b ? <p>Kamu pilih <b>{a}</b> 🔒<br/>Sambil menunggu {partner}, lanjut aja!</p>
+            <span>{choice === 'Marcel' ? '🌙' : '☀️'}</span>{displayName(choice)}</button>)}</div>
+          : !b ? <p>Kamu pilih <b>{displayName(a)}</b> 🔒<br/>Sambil menunggu {displayName(partner)}, lanjut aja!</p>
           : <div className="wl-reveal" role="status">
-            <strong>{a === b ? a + ', si ' + card.title + '! +10 ♥' :
+            <strong>{a === b ? displayName(a) + ', si ' + card.title + '! +10 ♥' :
               a === player ? 'Dua-duanya ngaku! 😂' : 'Lho, kok saling tunjuk? 😂'}</strong>
-            <p>Kamu pilih {a} · {partner} pilih {b}</p>
+            <p>Kamu pilih {displayName(a)} · {displayName(partner)} pilih {displayName(b)}</p>
             <div className="wl-react">{reactions.map(emoji => <button key={emoji} disabled={busy}
               aria-pressed={reacts[player][index] === emoji} onClick={() => play('likely-react',{id,index,emoji})}>{emoji}</button>)}</div>
-            {reacts[partner][index] && <small>Reaksi {partner} {reacts[partner][index]}</small>}
+            {reacts[partner][index] && <small>Reaksi {displayName(partner)} {reacts[partner][index]}</small>}
           </div>}
       </>}
     </div>

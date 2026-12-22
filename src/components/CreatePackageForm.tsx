@@ -1,3 +1,4 @@
+import { displayName } from '../utils/displayName';
 import { useDraft } from '../utils/drafts';
 import React, { useRef, useState } from 'react';
 import { Check, Copy, Gift, Mail, KeyRound, Package } from 'lucide-react';
@@ -147,7 +148,7 @@ export const CreatePackageForm: React.FC<CreatePackageFormProps> = ({ onPreviewC
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-display text-2xl font-semibold m-0" style={{ color: 'var(--ink)' }}>
-            Kado dari {from} untuk {to}
+            Kado dari {displayName(from)} untuk {displayName(to)}
           </h2>
           <small className="save-note">{autosave}</small>
           <p className="text-sm mt-1 mb-0" style={{ color: 'var(--muted)' }}>
@@ -325,7 +326,7 @@ export const CreatePackageForm: React.FC<CreatePackageFormProps> = ({ onPreviewC
           }}
         >
           <Gift className="w-4 h-4" />
-          <span>{isSaving ? 'Menyimpan paket…' : onSeal ? 'Segel kado untuk ' + to : 'Buat kode paket'}</span>
+          <span>{isSaving ? 'Menyimpan paket…' : onSeal ? 'Segel kado untuk ' + displayName(to) : 'Buat kode paket'}</span>
         </button>
 
         {statusMsg.text && (

@@ -1,3 +1,4 @@
+import { displayName } from '../utils/displayName';
 import { useState } from 'react';
 import { ArrowLeft, ChevronRight, Heart, HeartHandshake, LockKeyhole, MailCheck, Snowflake, Stars } from 'lucide-react';
 import { rounds, type CompatibilityRound } from '../types/compatibility';
@@ -86,7 +87,7 @@ export function Compatibility({ player, partner, progress, busy, play, onClose }
   return <section className="compat" aria-labelledby="compat-title">
     <button className="compat-back" onClick={onClose}><ArrowLeft size={16} /> Kembali ke permainan</button>
     <div className="compat-heading">
-      <div><small>{player} &amp; {partner}</small><h2 id="compat-title">Love Compatibility</h2>
+      <div><small>{displayName(player)} &amp; {displayName(partner)}</small><h2 id="compat-title">Love Compatibility</h2>
         <p>{total ? matches + ' dari ' + total + ' pilihan sama' + (complete ? ' · Hasil akhir' : ' · Sementara') : 'Jawab sendiri, buka hasilnya berdua.'}</p>
       </div>
       {total ? <strong className="compat-score">{percent}%</strong> : <HeartHandshake size={38} />}
@@ -109,17 +110,17 @@ export function Compatibility({ player, partner, progress, busy, play, onClose }
         return <article key={text} className={same ? 'same' : ''}>
           <strong>{text}</strong>
           {same ? <p><Heart size={16} fill="currentColor" /> Kalian berdua · {options[result.mine[i]]}</p>
-            : <div><p><small>{player}</small>{options[result.mine[i]]}</p>
-              <p><small>{partner}</small>{options[result.theirs[i]]}</p></div>}
+            : <div><p><small>{displayName(player)}</small>{options[result.mine[i]]}</p>
+              <p><small>{displayName(partner)}</small>{options[result.theirs[i]]}</p></div>}
         </article>;
       })}
       <p>{result.matches === 3 ? 'Pilih satu jawaban favorit kalian dan jadikan rencana kencan berikutnya.' :
         'Coba ceritakan ke pasanganmu alasan di balik satu pilihan yang berbeda.'}</p>
     </div> : sent ? <div className="compat-wait" role="status">
       <MailCheck size={32} /><h3>Jawabanmu terkunci</h3>
-      <p>Menunggu {partner} menyelesaikan ronde {rounds[index].name}. Hasilnya akan muncul otomatis.</p>
+      <p>Menunggu {displayName(partner)} menyelesaikan ronde {rounds[index].name}. Hasilnya akan muncul otomatis.</p>
     </div> : <>
-      {partnerSent && <p className="notice">{partner} sudah mengirim jawaban. Sekarang giliranmu!</p>}
+      {partnerSent && <p className="notice">{displayName(partner)} sudah mengirim jawaban. Sekarang giliranmu!</p>}
       <RoundForm key={index} index={index} player={player} play={play} busy={busy} />
     </>}
     {sent && next >= 0 && <button className="game-primary" disabled={busy} onClick={() => move(next)}>

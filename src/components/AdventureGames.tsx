@@ -1,3 +1,4 @@
+import { displayName } from '../utils/displayName';
 import { AnswerChoices } from './Choices';
 import { splitQuestion } from '../utils/choices';
 import { useEffect, useState } from 'react';
@@ -41,8 +42,8 @@ function Questions({ state, partner, play, busy, photo }: GameProps) {
       void play(memory ? 'memories' : 'quiz', { answers });
     }
   }}>
-    {memory && photo && <img className="memory-photo" src={photo} alt={'Kenangan dari ' + partner} />}
-    <p>{memory ? 'Ingat kembali momen di foto. Jawab ketiganya dengan benar.' : 'Kenali ' + partner + ' lebih dekat. Minimal 2 dari 3 jawaban benar.'}</p>
+    {memory && photo && <img className="memory-photo" src={photo} alt={'Kenangan dari ' + displayName(partner)} />}
+    <p>{memory ? 'Ingat kembali momen di foto. Jawab ketiganya dengan benar.' : 'Kenali ' + displayName(partner) + ' lebih dekat. Minimal 2 dari 3 jawaban benar.'}</p>
     <div className="question-numbers">
       {questions.map((_, i) => <button key={i} type="button" aria-current={index === i ? 'step' : undefined}
         className={answers[i].trim() ? 'filled' : ''} onClick={() => setIndex(i)}>{i + 1}</button>)}
@@ -95,8 +96,8 @@ function Words({ state, play, busy, partner }: GameProps) {
     catch { /* Continue without a local draft. */ }
   }, [order, key]);
   return <>
-    <blockquote className="love-letter"><Heart size={17} /> {state.note}<cite>— {partner}</cite></blockquote>
-    <p>Rangkai kalimat cinta dari {partner}. Ketuk kata yang sudah dipilih untuk mengembalikannya.</p>
+    <blockquote className="love-letter"><Heart size={17} /> {state.note}<cite>— {displayName(partner)}</cite></blockquote>
+    <p>Rangkai kalimat cinta dari {displayName(partner)}. Ketuk kata yang sudah dipilih untuk mengembalikannya.</p>
     <div className="word-bank answer-bank">{order.length ? order.map(i =>
       <button key={i} onClick={() => setOrder(order.filter(n => n !== i))}>{words[i]}</button>) : 'Susun kalimat di sini…'}</div>
     <div className="word-bank">{words.map((word, i) =>
@@ -143,7 +144,7 @@ function Wheel({ state, partner, play, busy }: GameProps) {
     return () => clearTimeout(timer);
   }, [turning, busy, spins.length]);
   return <>
-    <p>Putar tiga kali. Lakukan tantangan lewat chat atau panggilan, lalu minta {partner} mengonfirmasi.</p>
+    <p>Putar tiga kali. Lakukan tantangan lewat chat atau panggilan, lalu minta {displayName(partner)} mengonfirmasi.</p>
     <div className="wheel-frame">
       <div className="wheel-disc" style={{ transform: 'rotate(' + angle + 'deg)' }}>
         {['🎙️', '📸', '💗', '💌', '🎶', '🌹'].map((symbol, i) =>
@@ -151,7 +152,7 @@ function Wheel({ state, partner, play, busy }: GameProps) {
       </div><Heart fill="currentColor" />
     </div>
     <ol className="tasks">{spins.slice(0, turning ? -1 : undefined).map(i => <li key={i}>{tasks[i]}</li>)}</ol>
-    {pending ? <p role="status">Menunggu konfirmasi {partner}.</p> :
+    {pending ? <p role="status">Menunggu konfirmasi {displayName(partner)}.</p> :
       <button className="game-primary" disabled={busy || turning} onClick={() => {
         if (spins.length === 3) void play('submit');
         else {
@@ -164,7 +165,7 @@ function Wheel({ state, partner, play, busy }: GameProps) {
 
 export function Tree({ state, play, busy, partner }: GameProps) {
   return <>
-    <p>{state.me.level === 7 ? 'Pasang tujuh ornamen dari medali yang kamu kumpulkan. ' : ''}Sisi kiri milikmu, sisi kanan milik {partner}.</p>
+    <p>{state.me.level === 7 ? 'Pasang tujuh ornamen dari medali yang kamu kumpulkan. ' : ''}Sisi kiri milikmu, sisi kanan milik {displayName(partner)}.</p>
     <div className="tree-scene">
       <Star size={34} fill="currentColor" />
       <div className="pine-tree" />
@@ -172,7 +173,7 @@ export function Tree({ state, play, busy, partner }: GameProps) {
         {ornaments.map((symbol, i) => {
           const placed = person.decorations.includes(i);
           return <button key={i} disabled={busy || placed || side === 1 || state.me.level !== 7}
-            aria-label={(side ? partner : 'Kamu') + ' · ornamen ' + (i + 1)} className={placed ? 'placed' : ''}
+            aria-label={(side ? displayName(partner) : 'Kamu') + ' · ornamen ' + (i + 1)} className={placed ? 'placed' : ''}
             onClick={() => void play('decorate', { slot: i })}>{placed ? symbol : side ? '·' : '+'}</button>;
         })}
       </div>)}
@@ -182,7 +183,7 @@ export function Tree({ state, play, busy, partner }: GameProps) {
 
 function FinalGuess({ state, play, busy, partner }: GameProps) {
   const [guess, setGuess] = useState('');
-  if (!state.other.sealed) return <p>Menunggu {partner} menyegel kado. Petunjuk akan muncul di sini.</p>;
+  if (!state.other.sealed) return <p>Menunggu {displayName(partner)} menyegel kado. Petunjuk akan muncul di sini.</p>;
   return <>
     <div className="round-stats"><strong>Tebakan ke-{state.misses + 1}</strong><span><Heart fill="currentColor" size={18} /> Bonus {Math.max(5, 50 - state.misses * 5)} poin</span></div>
     <div className="clue-board">
@@ -196,7 +197,7 @@ function FinalGuess({ state, play, busy, partner }: GameProps) {
       e.preventDefault();
       if (await play('guess', { guess })) setGuess('');
     }}>
-      <input aria-label="Tebakanmu" placeholder={'Kado apa yang ' + partner + ' inginkan?'} maxLength={60} value={guess}
+      <input aria-label="Tebakanmu" placeholder={'Kado apa yang ' + displayName(partner) + ' inginkan?'} maxLength={60} value={guess}
         onChange={e => setGuess(e.target.value)} readOnly={busy} />
       <button className="game-primary" disabled={busy || !guess.trim()}>Tebak kado</button>
     </form>

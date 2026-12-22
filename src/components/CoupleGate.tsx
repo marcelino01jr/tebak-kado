@@ -1,3 +1,4 @@
+import { displayName } from '../utils/displayName';
 import { readDraft, saveDraft } from '../utils/drafts';
 import { RoundEditor, draftRound, packRound } from './Choices';
 import { validRound } from '../utils/choices';
@@ -84,7 +85,7 @@ function QuizRound({ questions, partner, busy, onCheck }: {
         ))}
       </div>
       <div key={step} className="question-card animate-clue-pop">
-        <small>Pertanyaan {step + 1} dari 3 · {partner}</small>
+        <small>Pertanyaan {step + 1} dari 3 · {displayName(partner)}</small>
         <h2 id="question-text">{splitQuestion(questions[step]).title}</h2>
       </div>
       <AnswerChoices key={'options' + step} text={questions[step]} busy={busy} answer={answers[step]}
@@ -138,7 +139,7 @@ export function CoupleGate() {
       if (action === 'publish') {
         saveDraft('opening-' + next.player, null);
         saveDraft('editing-' + next.player, null);
-        setMessage('Kuis sudah terkirim ke ' + next.partner + '.');
+        setMessage('Kuis sudah terkirim ke ' + displayName(next.partner) + '.');
         setPage('quiz');
       } else if (action === 'answer') {
         setMessage(next.unlocked ? '' : next.score + ' dari 3 benar. Coba lagi, ya!');
@@ -215,7 +216,7 @@ export function CoupleGate() {
     <main className="couple-page">
       <section className={state ? "couple-card quiz-shell" : "couple-card login-card" + (challenge ? " secure-step" : "")}>
         <header>
-          <p><Heart size={15} fill="currentColor" /> Marcel &amp; Mentari</p>
+          <p><Heart size={15} fill="currentColor" /> Marcelino &amp; Mentari</p>
           <h1>{state ? 'Kuis kita' : <>Kado <em>Natal</em></>}</h1>
           {!state && <div className="login-progress" aria-label={challenge ? 'Langkah 2 dari 2' : 'Langkah 1 dari 2'}>
             <i /><i className={challenge ? 'active' : ''} />
@@ -242,7 +243,7 @@ export function CoupleGate() {
                 <h2>{challenge.setup ? 'Kunci akunmu' : 'Pertanyaan pribadi'}</h2>
               </div>
               {challenge.setup ? <>
-                <p>{credentials.current.player}, buat satu pertanyaan yang hanya kamu tahu jawabannya. Ini terpisah dari kuis pasangan.</p>
+                <p>{displayName(credentials.current.player)}, buat satu pertanyaan yang hanya kamu tahu jawabannya. Ini terpisah dari kuis pasangan.</p>
                 <label>Pertanyaan pribadi
                   <input name="prompt" required minLength={6} maxLength={160} autoComplete="off"
                     placeholder="Tulis pertanyaanmu sendiri" />
@@ -270,7 +271,7 @@ export function CoupleGate() {
                 {['Marcel', 'Mentari'].map(name => (
                   <label key={name}>
                     <input type="radio" name="player" value={name} required />
-                    <span aria-hidden="true">{name === 'Marcel' ? <Moon size={21} /> : <Sun size={22} />}</span>{name}
+                    <span aria-hidden="true">{name === 'Marcel' ? <Moon size={21} /> : <Sun size={22} />}</span>{displayName(name)}
                     <Check className="choice-check" size={16} aria-hidden="true" />
                   </label>
                 ))}
@@ -286,7 +287,7 @@ export function CoupleGate() {
           ) : (
             <>
               <div className="couple-row">
-                <strong>Halo, {state.player}!</strong>
+                <strong>Halo, {displayName(state.player)}!</strong>
                 <button disabled={busy} onClick={() => void request('logout')}>Keluar</button>
               </div>
               {page === 'edit' ? (
@@ -297,8 +298,8 @@ export function CoupleGate() {
                   void request('publish', { items });
                 }}>
                   <small className="save-note">{saved ? 'Draf otomatis disimpan di tab ini' : 'Draf gagal disimpan. Jangan muat ulang dulu.'}</small>
-                  <h2>Kuis untuk {state.partner}</h2>
-                  <p>Setelah dikirim, {state.partner} perlu menjawab kuis ini lagi.</p>
+                  <h2>Kuis untuk {displayName(state.partner)}</h2>
+                  <p>Setelah dikirim, {displayName(state.partner)} perlu menjawab kuis ini lagi.</p>
                   <RoundEditor round={round} update={next => {
                     setRound(next);
                     setSaved(saveDraft('opening-' + state.player, next));
@@ -313,7 +314,7 @@ export function CoupleGate() {
                       <div className="quiz-victory animate-clue-pop">
                         <Star size={28} fill="currentColor" />
                         <h2>{state.score === 3 ? 'Tiga dari tiga!' : 'Kuis berhasil!'}</h2>
-                        <p>{state.score ? `${state.score} jawaban benar. ` : ''}Waktunya memulai petualangan dengan {state.partner}.</p>
+                        <p>{state.score ? `${state.score} jawaban benar. ` : ''}Waktunya memulai petualangan dengan {displayName(state.partner)}.</p>
                       </div>
                       <button className="couple-primary" onClick={() => setPage('gift')}><Gift size={18} /> Mulai petualangan</button>
                     </>
@@ -322,7 +323,7 @@ export function CoupleGate() {
                       onCheck={answers => void request('answer', { answers, revision: state.revision })} />
                   ) : (
                     <>
-                      <h2 className="waiting-mail"><Mail size={23} /> Menunggu kuis dari {state.partner}</h2>
+                      <h2 className="waiting-mail"><Mail size={23} /> Menunggu kuis dari {displayName(state.partner)}</h2>
                       <p>{state.own ? 'Kuismu sudah terkirim. Kuis pasangan akan muncul otomatis di sini.' : 'Siapkan tiga soal untuk pasanganmu. Kuisnya akan muncul otomatis di sini.'}</p>
                     </>
                   )}
@@ -331,7 +332,7 @@ export function CoupleGate() {
                     setRound(readDraft('opening-' + state.player, draftRound(state.own)));
                     setSaved(saveDraft('editing-' + state.player, true));
                     setPage('edit');
-                  }}>{state.own ? 'Ubah' : 'Buat'} kuis untuk {state.partner}</button>
+                  }}>{state.own ? 'Ubah' : 'Buat'} kuis untuk {displayName(state.partner)}</button>
                   {!state.questions && <button disabled={busy} onClick={() => void request('status')}>Cek kuis terbaru</button>}
                 </div>
               )}
